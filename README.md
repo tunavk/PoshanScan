@@ -30,8 +30,12 @@ WhatsApp → Twilio → /whatsapp webhook (server.py)
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python simulate.py
+./run.sh
 ```
+Open **http://localhost:8000**: a chat that runs the same bot as WhatsApp. Click the examples on the left, type,
+attach a barcode photo (📎, or drag it onto the chat) or snap one with the webcam (📷). "Start as a new shopper"
+resets to the consent step. `.venv/bin/python simulate.py` is the same chat in the terminal.
+
 Type `yes`, then things like `good day`, `pepsi`, `samosa`, `mcaloo tikki`, `oreo, lays, diet coke`, `8901058000290`,
 or `/img path/to/barcode.jpg`. `more` (other swaps), `week` (last 7 days), `hindi`, `english`, `stop` also work.
 
@@ -56,7 +60,9 @@ Each tester has to send the `join` message once.
 
 ## 3. Optional: photos of pack fronts, labels and lists
 
-Off by default. Put an `ANTHROPIC_API_KEY` in `.env` to switch it on (about 1–2 cents per photo). Without a key, the
+Off by default. Put an `ANTHROPIC_API_KEY` (from console.anthropic.com) in `.env` and restart to switch it on. Photos are
+read by Claude Haiku 5.5, shrunk to at most 1568 px first: roughly $0.0005 (about 4 paise) a photo. In the web app the
+📷 camera then reads the front of the pack or its nutrition label, not just the barcode. Without a key, the
 bot runs barcode-first: its welcome/help messages only offer barcode photos and typing, an unknown barcode gets
 "try typing the product name", and front-of-pack photos, nutrition tables, list photos and teaching new products are off. Claude only *reads* the photo (names and printed
 numbers). It never estimates nutrients, and every health judgement stays in the rule-based `scoring.py`.

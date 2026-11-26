@@ -1,15 +1,18 @@
 """Read photos that have no barcode: product fronts, nutrition tables and shopping lists (Claude vision).
 
-Needs ANTHROPIC_API_KEY. Without it, the bot still handles barcodes and typed lists.
+Needs ANTHROPIC_API_KEY (Claude Haiku 5.5). Without it, the bot still handles barcodes and typed lists.
 The model only *transcribes*; all health judgements stay in scoring.py.
 """
 import base64
+import io
 import json
 import os
 
 import anthropic
+from PIL import Image, ImageOps
 
-MODEL = "claude-opus-5-5"
+MODEL = "claude-haiku-5-5"  # reads text off packs well and costs ~$0.0005 a photo
+MAX_SIDE = 1568            # bigger photos cost more tokens without reading any better
 
 CATEGORIES = ["biscuit", "chips", "noodles", "soft_drink", "juice_drink", "energy_drink", "malt_drink",
               "chocolate", "spread", "cereal", "condiment", "dairy_drink", "fat", "bread", "breakfast",
@@ -67,7 +70,21 @@ Do not guess numbers or names that are not printed."""
 
 
 def available() -> bool:
-    return bool(os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN"))
+    return bool(os.getenv("ANTHROPIC_API_KEY"))
+
+
+def _shrink(image: bytes, media_type: str) -> tuple[bytes, str]:
+    """Phone and webcam photos are often 4000+ px; send at most MAX_SIDE px, upright."""
+    try:
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(image)))
+    except Exception:
+        return image, media_type
+    if max(img.size) <= MAX_SIDE and media_type in ("image/jpeg", "image/png", "image/webp"):
+        return image, media_type
+    img.thumbnail((MAX_SIDE, MAX_SIDE))
+    out = io.BytesIO()
+    img.convert("RGB").save(out, "JPEG", quality=90)
+    return out.getvalue(), "image/jpeg"
 
 
 _client = None
@@ -77,15 +94,14 @@ def read_photo(image: bytes, media_type: str) -> dict | None:
     global _client
     if not available():
         return None
+    image, media_type = _shrink(image, media_type)
     if media_type not in ("image/jpeg", "image/png", "image/gif", "image/webp"):
         media_type = "image/jpeg"
-    _client = _client or anthropic.Anthropic()
+    _client = _client or anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     try:
-        response = _client.beta.messages.create(
+        response = _client.messages.create(
             model=MODEL,
             max_tokens=4000,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
             messages=[{"role": "user", "content": [
                 {"type": "image", "source": {"type": "base64", "media_type": media_type,

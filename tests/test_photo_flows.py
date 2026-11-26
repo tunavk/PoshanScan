@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 os.environ["POSHAN_DB"] = str(Path(tempfile.mkdtemp()) / "test.db")
-os.environ.setdefault("ANTHROPIC_API_KEY", "test-not-used")
+os.environ["ANTHROPIC_API_KEY"] = "test-not-used"  # read_photo is stubbed below
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from poshanscan import bot, products, vision  # noqa: E402

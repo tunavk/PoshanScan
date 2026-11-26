@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoshanScan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef1ec; --panel: #ffffff; --ink: #1b2420; --muted: #66726b; --line: #dfe5df;
+    --brand: #1f7a4d; --brand-ink: #ffffff; --brand-soft: #e3f1e8;
+    --chat-bg: #f4f1ea; --bubble-bot: #ffffff; --bubble-me: #d9f3e2; --chip: #ffffff;
+    --shadow: 0 12px 40px rgba(20, 40, 30, .12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101513; --panel: #171e1b; --ink: #e7ece9; --muted: #95a39b; --line: #26302b;
+      --brand: #3fae76; --brand-ink: #08130d; --brand-soft: #1c2d24;
+      --chat-bg: #0d1210; --bubble-bot: #1d2622; --bubble-me: #1f4433; --chip: #1d2622;
+      --shadow: 0 12px 40px rgba(0, 0, 0, .4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--ink);
+         display: flex; justify-content: center; align-items: center; gap: 40px; padding: 24px; }
+
+  aside { width: 320px; display: flex; flex-direction: column; gap: 20px; }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo .mark { width: 44px; height: 44px; border-radius: 12px; background: var(--brand); color: var(--brand-ink);
+                display: grid; place-items: center; font-weight: 700; font-size: 20px; }
+  .logo h1 { font-size: 22px; margin: 0; }
+  .logo p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  aside p.lead { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .group h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 999px;
+          padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .chip:hover { border-color: var(--brand); color: var(--brand); }
+  .chip small { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  .reset { align-self: flex-start; background: none; border: 1px solid var(--line); color: var(--muted);
+           border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .reset:hover { color: var(--ink); border-color: var(--ink); }
+
+  .phone { width: 420px; height: min(860px, calc(100vh - 48px)); background: var(--panel); border-radius: 28px;
+           box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); }
+  header { background: var(--brand); color: var(--brand-ink); padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+  header .avatar { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.2);
+                   display: grid; place-items: center; font-weight: 700; }
+  header b { display: block; font-size: 15px; }
+  header span { font-size: 12px; opacity: .85; }
+  #log { flex: 1; overflow-y: auto; background: var(--chat-bg); padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: 82%; padding: 8px 11px; border-radius: 12px; font-size: 14.5px; line-height: 1.45;
+         white-space: normal; word-wrap: break-word; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
+  .bot { background: var(--bubble-bot); align-self: flex-start; border-top-left-radius: 4px; }
+  .me { background: var(--bubble-me); align-self: flex-end; border-top-right-radius: 4px; }
+  .msg img { display: block; max-width: 100%; border-radius: 8px; margin-bottom: 6px; }
+  .msg code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .empty { margin: auto; text-align: center; color: var(--muted); font-size: 14px; max-width: 260px; line-height: 1.5; }
+  .typing { align-self: flex-start; background: var(--bubble-bot); border-radius: 12px; padding: 10px 14px; display: flex; gap: 4px; }
+  .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+  form { display: flex; align-items: center; gap: 8px; padding: 10px; background: var(--panel); border-top: 1px solid var(--line); }
+  #text { flex: 1; border: 1px solid var(--line); background: var(--chat-bg); color: var(--ink); border-radius: 999px;
+          padding: 11px 16px; font: inherit; font-size: 14.5px; outline: none; }
+  #text:focus { border-color: var(--brand); }
+  .icon { width: 42px; height: 42px; border-radius: 50%; border: none; background: none; color: var(--muted);
+          cursor: pointer; display: grid; place-items: center; flex: none; }
+  .icon:hover { color: var(--brand); background: var(--brand-soft); }
+  .icon.send { background: var(--brand); color: var(--brand-ink); }
+  .icon svg { width: 22px; height: 22px; }
+  .drop { outline: 3px dashed var(--brand); outline-offset: -10px; }
+
+  dialog { border: none; border-radius: 16px; padding: 0; background: #000; max-width: 92vw; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog video { display: block; width: min(640px, 92vw); }
+  dialog .hint { position: absolute; top: 12px; left: 0; right: 0; text-align: center; color: #fff;
+                 font-size: 14px; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+  dialog .bar { display: flex; justify-content: center; gap: 12px; padding: 12px; background: #111; }
+  dialog button { font: inherit; border: none; border-radius: 999px; padding: 10px 20px; cursor: pointer; }
+  dialog .snap { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
+
+  @media (max-width: 860px) {
+    body { flex-direction: column; padding: 0; gap: 0; }
+    aside { display: none; }
+    .phone { width: 100%; height: 100vh; border-radius: 0; border: none; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo">
+    <div class="mark">P</div>
+    <div><h1>PoshanScan</h1><p>Nutrition nudges at the point of purchase</p></div>
+  </div>
+  <p class="lead" id="lead">Type a product, a shopping list or a barcode number, or send a photo of a barcode.
+    You get one clear warning and one affordable swap.</p>
+  <div class="group"><h2>Products</h2><div class="chips" id="products"></div></div>
+  <div class="group"><h2>Barcodes</h2><div class="chips" id="barcodes"></div></div>
+  <div class="group"><h2>Shopping list</h2><div class="chips" id="lists"></div></div>
+  <div class="group"><h2>Commands</h2><div class="chips" id="commands"></div></div>
+  <button class="reset" id="reset">↺ Start as a new shopper</button>
+</aside>
+
+<main class="phone">
+  <header>
+    <div class="avatar">P</div>
+    <div><b>PoshanScan</b><span id="status">online</span></div>
+  </header>
+  <div id="log"></div>
+  <form id="form" autocomplete="off">
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <button type="button" class="icon" id="attach" title="Send a photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
+    </button>
+    <button type="button" class="icon" id="camera" title="Take a photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </button>
+    <input id="text" placeholder="Type a product, list or barcode">
+    <button class="icon send" title="Send">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 21l19-9-19-9 .01 7 13.5 2-13.5 2z"/></svg>
+    </button>
+  </form>
+</main>
+
+<dialog id="cam">
+  <div class="hint" id="camHint">Hold the barcode close to the camera</div>
+  <video id="video" autoplay playsinline muted></video>
+  <div class="bar"><button class="snap" id="snap">Send photo</button><button id="closeCam">Cancel</button></div>
+</dialog>
+
+<script>
+const SAMPLES = {
+  products: ["Good Day", "Pepsi", "Kurkure", "Frooti", "Maggi", "Diet Coke"],
+  barcodes: [["8901063093355", "Good Day"], ["8902080104024", "Pepsi"], ["8901491100519", "Kurkure"]],
+  lists: ["oreo, kurkure, pepsi, diet coke"],
+  commands: ["YES", "MORE", "WEEK", "HINDI", "ENGLISH", "HELP"],
+};
+
+const $ = (id) => document.getElementById(id);
+const log = $("log"), text = $("text");
+let history = [];
+
+function store(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+function load(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
+
+let user = load("poshan-user") || newId();
+function newId() { const id = Math.random().toString(36).slice(2, 10); store("poshan-user", id); return id; }
+
+// WhatsApp-style formatting: *bold*, _italic_, ~strike~, ```mono```
+function format(s) {
+  const esc = s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return esc
+    .replace(/```([\s\S]+?)```/g, "<code>$1</code>")
+    .replace(/(^|[\s(])\*([^*\n]+)\*/g, "$1<b>$2</b>")
+    .replace(/(^|[\s(])_([^_\n]+)_/g, "$1<i>$2</i>")
+    .replace(/(^|[\s(])~([^~\n]+)~/g, "$1<s>$2</s>")
+    .replace(/\n/g, "<br>");
+}
+
+function render() {
+  log.innerHTML = "";
+  if (!history.length) {
+    log.innerHTML = '<div class="empty">Say <b>hi</b> to start, or tap an example on the left.</div>';
+    return;
+  }
+  for (const m of history) {
+    const div = document.createElement("div");
+    div.className = "msg " + m.from;
+    if (m.image) div.innerHTML += `<img src="${m.image}" alt="">`;
+    if (m.text) div.innerHTML += format(m.text);
+    log.appendChild(div);
+  }
+  log.scrollTop = log.scrollHeight;
+}
+
+function add(msg) {
+  history.push(msg);
+  // Photos the shopper sent are only kept for this page view (too big for storage).
+  store("poshan-history", history.map((m) => m.from === "me" && m.image?.startsWith("blob:") ? { ...m, image: null, text: m.text || "📷 Photo" } : m));
+  render();
+}
+
+async function send(message, files = []) {
+  if (!message && !files.length) return;
+  for (const f of files) add({ from: "me", image: URL.createObjectURL(f), text: "" });
+  if (message) add({ from: "me", text: message });
+
+  const body = new FormData();
+  body.append("user", user);
+  body.append("text", message || "");
+  for (const f of files) body.append("images", f);
+
+  const typing = document.createElement("div");
+  typing.className = "typing";
+  typing.innerHTML = "<i></i><i></i><i></i>";
+  log.appendChild(typing);
+  log.scrollTop = log.scrollHeight;
+  $("status").textContent = files.length && photos ? "reading the pack…" : "typing…";
+  try {
+    const r = await fetch("/api/chat", { method: "POST", body });
+    const data = await r.json();
+    typing.remove();
+    for (const reply of data.replies) {
+      add({ from: "bot", text: reply.text, image: reply.image });
+      await new Promise((ok) => setTimeout(ok, 350));
+    }
+  } catch (e) {
+    typing.remove();
+    add({ from: "bot", text: "😕 Can't reach the PoshanScan server. Is it running?" });
+  }
+  $("status").textContent = "online";
+}
+
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const t = text.value.trim();
+  text.value = "";
+  send(t);
+});
+
+$("attach").onclick = () => $("file").click();
+$("file").onchange = (e) => { send("", [...e.target.files]); e.target.value = ""; };
+
+// Drag a photo onto the chat
+const phone = document.querySelector(".phone");
+phone.addEventListener("dragover", (e) => { e.preventDefault(); phone.classList.add("drop"); });
+phone.addEventListener("dragleave", () => phone.classList.remove("drop"));
+phone.addEventListener("drop", (e) => {
+  e.preventDefault(); phone.classList.remove("drop");
+  const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith("image/"));
+  if (files.length) send("", files);
+});
+
+// Webcam: point the barcode at the camera and press Send photo
+let stream = null;
+$("camera").onclick = async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: 1280 } });
+  } catch {
+    $("file").click();  // no camera: fall back to picking a file
+    return;
+  }
+  $("video").srcObject = stream;
+  $("cam").showModal();
+};
+function closeCam() { stream?.getTracks().forEach((t) => t.stop()); $("cam").close(); }
+$("closeCam").onclick = closeCam;
+$("cam").addEventListener("cancel", closeCam);
+$("snap").onclick = () => {
+  const v = $("video"), c = document.createElement("canvas");
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0);
+  c.toBlob((blob) => { closeCam(); send("", [new File([blob], "camera.jpg", { type: "image/jpeg" })]); }, "image/jpeg", 0.92);
+};
+
+$("reset").onclick = () => {
+  user = newId();
+  history = [];
+  store("poshan-history", history);
+  render();
+  text.focus();
+};
+
+function chips(id, items) {
+  for (const item of items) {
+    const [value, label] = Array.isArray(item) ? item : [item];
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.innerHTML = label ? `${value}<small>${label}</small>` : value;
+    b.onclick = () => send(value);
+    $(id).appendChild(b);
+  }
+}
+for (const [id, items] of Object.entries(SAMPLES)) chips(id, items);
+
+// With a Claude key the bot reads pack fronts and labels too; say so on the page.
+let photos = false;
+fetch("/api/info").then((r) => r.json()).then((info) => {
+  photos = info.photos;
+  if (!photos) return;
+  $("lead").textContent = "Type a product, a list or a barcode, or point the camera at a pack: the front, " +
+    "the nutrition label or the barcode. You get one clear warning and one affordable swap.";
+  $("camHint").textContent = "Point at the front of the pack, its nutrition label or barcode";
+  text.placeholder = "Type, or send a photo of a pack";
+}).catch(() => {});
+
+history = load("poshan-history") || [];
+render();
+text.focus();
+</script>
+</body>
+</html>
