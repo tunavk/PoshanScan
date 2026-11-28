@@ -97,6 +97,22 @@ check("cleared" in out, "budget off clears it")
 out = send(D, "Budget = ₹5")
 check("₹5 a serving" in out, "accepts 'Budget = ₹5'")
 
+print("\n=== Fast-food chains: lighter pick on the same menu (QSR Swaps sheet)")
+check(len(team.QSR) == 119 and sum(1 for r in team.QSR.values() if r["swap_id"]) == 74, "119 menu items, 74 with a swap")
+E = "whatsapp:+910000000105"
+send(E, "yes")
+out = send(E, "maharaja mac")
+check("Lighter on the same menu:* McDonald's India Veg Surprise Burger" in out and "73% lighter" in out,
+      "same-menu swap with how much lighter it is")
+check(out.index("same menu") < out.index("three prices"), "same-menu swap comes before the price options")
+out = send(E, "veg mcmuffin")
+check("already one of the lighter picks on the McDonald's breakfast menu" in out, "says when it's already a lighter pick")
+out = send(E, "mcspicy paneer, maharaja mac")
+check(out.count("Try instead:* McDonald's India Veg Surprise Burger") == 2, "shopping lists use the same-menu swap")
+send(E, "hindi")
+out = send(E, "maharaja mac")
+check("उसी मेन्यू पर हल्का विकल्प" in out and "73% हल्का" in out, "Hindi same-menu swap")
+
 print("\n=== Clean, partial and no-data products")
 out = send(A, "diet coke")
 check("Grade A" in out and "Nice pick" in out, "clean pick: grade + team praise")

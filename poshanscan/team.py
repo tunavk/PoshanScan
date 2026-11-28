@@ -131,6 +131,10 @@ for _p in ALTERNATIVES + PRODUCTS:  # products win when an alternative shares a 
         BY_BARCODE[_p.barcode] = _p
 
 
+# Menu items at McDonald's, KFC, Burger King, Domino's -> the lighter pick on the same menu (or none).
+QSR = {r["item_id"]: r for r in _rows("qsr_swaps.csv")}
+
+
 def by_barcode(code: str) -> Product | None:
     return BY_BARCODE.get(code)
 

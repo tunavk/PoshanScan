@@ -371,8 +371,28 @@ def _verdict_replies(u, lang, p: Product, kind: str) -> list[Reply]:
     return [reply]
 
 
+def _same_menu(v: Verdict, lang: str) -> tuple[str, swaps.Swap | None]:
+    """At a fast-food chain: the lighter pick on the same menu, or a note that this already is one."""
+    swap, row = swaps.same_menu(v.product)
+    if swap:
+        swap.reason = t(lang, "qsr_reason", pct=row["load_cut_pct"]) if row["load_cut_pct"] else ""
+        return t(lang, "qsr_try", swap=swap_text(swap, None, lang)), swap
+    if row and row["message"].startswith("Already"):
+        return t(lang, "qsr_lighter", chain=row["chain"], group=row["menu_group"]), None
+    return "", None
+
+
 def _choices(v: Verdict, lang: str, budget: float | None) -> tuple[str, list[swaps.Swap]]:
-    """Swaps under the shopper's budget if they set one, else three swaps at different prices."""
+    """The lighter pick on the same menu (fast-food chains), then swaps under the shopper's budget
+    if they set one, else three swaps at different prices."""
+    menu_text, menu_swap = _same_menu(v, lang)
+    text, offered = _priced_choices(v, lang, budget)
+    if menu_swap:
+        offered = [menu_swap] + offered
+    return "\n\n".join(x for x in (menu_text, text) if x), offered
+
+
+def _priced_choices(v: Verdict, lang: str, budget: float | None) -> tuple[str, list[swaps.Swap]]:
     if budget is not None:
         fits = swaps.under_budget(v, budget)
         if fits:
@@ -391,7 +411,8 @@ def _warning_reply(u, lang, v: Verdict, kind: str, show_nudge: bool = False,
     (three prices, or the shopper's budget) and returns the names shown; a list item gets one swap.
     Only single checks count as today's picks for the reminders: a shopping list is a plan, not what was eaten."""
     choices, offered = _choices(v, lang, budget) if show_nudge else ("", [])
-    swap = offered[0] if offered else swaps.pick(v)
+    menu_swap = None if show_nudge else _same_menu(v, lang)[1]  # shopping lists: the same-menu pick is the one swap
+    swap = offered[0] if offered else menu_swap or swaps.pick(v)
     store.log(u, kind, v.product.name, v.nutrient, " / ".join(s.text for s in offered) or (swap.text if swap else ""))
     body = warning(v, swap, lang, choices)
     nudge = show_nudge and nudges.record_and_nudge(u, v, lang, swap_name=swap.text if swap else "")

@@ -46,6 +46,11 @@ isn't known, the middle of the options' prices stands in for it. `budget=20` (al
 lists healthier swaps at ₹20 a serving or less, for the product just checked and for every scan after it, until
 `budget off`. Shopping lists still get one swap per item.
 
+**Fast-food chains.** For McDonald's, KFC, Burger King and Domino's items, the team's QSR Swaps sheet adds the
+lighter pick on the same menu first ("🍔 Lighter on the same menu: Veg Surprise Burger, about 73% lighter on
+saturated fat, salt and sugar"), or says the item is already one of the lighter picks. In shopping lists it is the
+one swap shown.
+
 ## 2. Connect to real WhatsApp (Twilio sandbox, ~15 min)
 
 1. Create a free account at twilio.com. In the console, open **Messaging → Try it out → Send a WhatsApp message**.

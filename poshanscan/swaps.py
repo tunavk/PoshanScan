@@ -99,6 +99,21 @@ def reference_price(p: Product) -> tuple[float | None, bool]:
     return p.price_per_serving, False
 
 
+def same_menu(p: Product) -> tuple["Swap | None", dict | None]:
+    """At a fast-food chain: the team's lighter pick on the same menu (QSR Swaps sheet).
+    Returns (swap, sheet row); swap is None when the item is already one of the lighter picks
+    or there isn't enough data; row is None when the product isn't a chain menu item."""
+    row = team.QSR.get(p.team_id)
+    if not row or not row["swap_id"]:
+        return None, row
+    alt = team.BY_ID.get(row["swap_id"])
+    yours, typical = reference_price(p)
+    price = reference_price(alt)[0] if alt else None
+    return Swap(text=alt.name if alt else row["swap_name"], cost_note="", product=alt, label="Same menu",
+                grade=row["swap_grade"], price=price, yours=yours if price is not None else None,
+                typical=typical), row
+
+
 def _varied(swaps: list[Swap], limit: int, avoid: set[str] = frozenset()) -> list[Swap]:
     """Up to `limit` swaps in the given order, different kinds of food first (three sodas aren't three options).
     The team's reason line ("Keeps the fizz, ...") stands for the kind."""

@@ -6,6 +6,7 @@
 Writes poshanscan/data/team/:
     products.csv      Products sheet: packaged, QSR and street items with up to three swaps each
     alternatives.csv  Healthy Alternatives sheet: the swap pool (also scannable / searchable)
+    qsr_swaps.csv     QSR Swaps sheet: the lighter item on the same chain's menu (McDonald's, KFC, ...)
     settings.json     the yellow cells on "Read Me": warning limits, daily limits, grade bands
     nudges.json       the Nudge Messages templates and group words
 
@@ -108,6 +109,30 @@ def read_nudges(ws) -> dict:
     return {"templates": templates, "groups": groups}
 
 
+def read_qsr_swaps(ws) -> list[dict]:
+    """One row per menu item (Item ID P...), skipping the notes under the table.
+    load_cut_pct: how much lighter the swap is on sat fat + salt + sugar, as % of the item's day's load."""
+    out = []
+    for r in sheet_rows(ws):
+        if not str(r.get("Item ID", "")).startswith("P"):
+            continue
+        load, cut = r.get("Day's load (sat fat + salt + sugar)"), r.get("Load cut")
+        try:
+            pct = round(100 * float(cut) / float(load)) if cut not in ("", None) else ""
+        except (TypeError, ValueError, ZeroDivisionError):
+            pct = ""
+        out.append({
+            "item_id": r["Item ID"], "chain": r["Chain"], "menu_group": r["Menu group"],
+            "swap_id": r.get("Swap ID", ""), "swap_name": r.get("Healthier swap on the same menu", ""),
+            "swap_grade": r.get("Swap grade", ""), "load_cut_pct": pct,
+            "message": r.get("Message for the shopper", ""),
+        })
+    return out
+
+
+QSR_COLUMNS = ["item_id", "chain", "menu_group", "swap_id", "swap_name", "swap_grade", "load_cut_pct", "message"]
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -118,6 +143,8 @@ def main():
     alternatives = sheet_rows(wb["Healthy Alternatives"])
     write_csv(OUT / "products.csv", products, PRODUCT_COLUMNS)
     write_csv(OUT / "alternatives.csv", alternatives, ALT_COLUMNS)
+    qsr = read_qsr_swaps(wb["QSR Swaps"])
+    write_csv(OUT / "qsr_swaps.csv", qsr, QSR_COLUMNS)
     settings = read_settings(wb["Read Me"])
     (OUT / "settings.json").write_text(json.dumps(settings, indent=2) + "\n")
     nudges = read_nudges(wb["Nudge Messages"])
@@ -125,6 +152,7 @@ def main():
 
     print(f"products.csv      {len(products)} rows ({sum(1 for r in products if r.get('barcode'))} with barcodes)")
     print(f"alternatives.csv  {len(alternatives)} rows")
+    print(f"qsr_swaps.csv     {len(qsr)} menu items ({sum(1 for r in qsr if r['swap_id'])} with a lighter swap)")
     print(f"settings.json     limits {settings['limits']}, daily {settings['daily']}")
     print(f"nudges.json       {len(nudges['templates'])} templates: {', '.join(nudges['templates'])}")
 
