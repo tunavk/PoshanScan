@@ -43,6 +43,7 @@ def _alternative(r: dict) -> Product:
         serving=num(r["serving_size"]), pack=num(r["pack_size"]), price_inr=num(r["pack_price_inr"]),
         barcode=r["barcode"], source="team", team_id=r["ID"], confidence=r["confidence"],
         craving=r["craving"], aliases=[r["alt_name"].lower()],
+        reason=r["reason_line"], use_note=r["use_note"],
     )
 
 

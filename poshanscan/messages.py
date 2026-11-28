@@ -7,7 +7,7 @@ T = {
         "welcome": (
             "🙏 Namaste! I'm *PoshanScan*.\n\n"
             "Send me a *photo of a product* (front or barcode) or your *shopping list* and I'll tell you "
-            "the one thing to watch and one easy swap.\n\n"
+            "the one thing to watch and easy swaps at your price.\n\n"
             "🔒 To do this I store your scans (not your name). Your number is stored in scrambled form. "
             "Photos are read by an AI service and not kept. If you teach me a new product, its label "
             "numbers are shared with other users, never who sent them. "
@@ -18,7 +18,7 @@ T = {
         "stopped": "🗑️ Done. Your data has been deleted and you won't get messages from me. Send *HI* any time to start again.",
         "help": "📷 Send a photo of a *product* (front or barcode), its *nutrition table*, or your *shopping list* "
                 "(photo or typed, e.g. _maggi, pepsi, marie_).\n"
-                "*MORE* for more swaps · *WEEK* for your last 7 days · *HINDI* / *ENGLISH* to switch language · *STOP* to delete your data.",
+                "*MORE* for more swaps · *budget=20* for swaps under ₹20 · *WEEK* for your last 7 days · *HINDI* / *ENGLISH* to switch language · *STOP* to delete your data.",
         "week_head": "📅 *Your last 7 days*",
         "week_checked": "• {n} item(s) checked",
         "week_high": "• High in: {parts}",
@@ -34,13 +34,28 @@ T = {
         "try": "💡 *Try instead:* {swap}",
         "pct_less": " ({pct}% less {nutrient})",
         "nutrient": {"sugar": "sugar", "salt": "salt", "satfat": "saturated fat"},
-        "feedback": "Reply *1* if you'll try the swap, *2* if you'll keep the original.",
+        "feedback": "Reply *1* if you'll try a swap, *2* if you'll keep the original.",
         "ok": "✅ *{name}* · Grade {grade}\n{praise}",
         "ok_default": "Nothing high in sugar, salt or saturated fat. 👍",
         "ok_partial": "✅ *{name}* · Grade {grade}\nNothing high in what we know, but we don't have its {missing} value yet, "
                       "so check the pack.",
         "no_data_product": "❔ *{name}*\nWe don't have its nutrition label yet, so I can't check it.",
-        "more_hint": "Reply *MORE* for a cheaper option and the healthiest one.",
+        "more_hint": "Reply *MORE* for other options, or *budget=20* for swaps under ₹20 a serving.",
+        "ladder_head": "💡 *Healthier swaps at three prices* (per serving{yours}):",
+        "ladder_yours": ", yours is ₹{p}",
+        "ladder_labels": {"Cheaper": "💰 Cheaper", "Similar price": "⚖️ Similar price", "Premium": "💎 Premium"},
+        "price_serving": "₹{p} a serving",
+        "price_same": "about the same as yours",
+        "price_less": "₹{d} less than yours",
+        "price_more": "₹{d} more than yours",
+        "budget_head": "👛 *Healthier swaps under your ₹{b} budget* (per serving):",
+        "budget_none": "👛 Nothing healthier under ₹{b} a serving for this one. Here are three price options instead:",
+        "budget_footer": "_Using your ₹{b} budget. Send *budget off* to clear it._",
+        "budget_set": "👛 Budget set: *₹{b} a serving*. From now on I'll show healthier swaps under that. Send *budget off* to go back to three price options.",
+        "budget_for": "👛 Budget set: *₹{b} a serving*. Healthier swaps for *{name}* under that:",
+        "budget_for_none": "👛 Budget set: *₹{b} a serving*. Nothing healthier for *{name}* fits under that. The cheapest healthier swap is {cheapest}.",
+        "budget_off": "👛 Budget cleared. You'll see swaps at three prices again.",
+        "budget_bad": "👛 Send your budget per serving as a number, like *budget=20*.",
         "more_head": "🔁 *More swaps for {name}*",
         "more_none": "I don't have more swaps for that one. Send another product!",
         "swap_labels": {"Same craving": "💙 Same craving", "Cheaper": "💚 Cheaper", "Best for health": "💜 Best for health"},
@@ -115,7 +130,22 @@ T = {
         "ok_partial": "✅ *{name}* · ग्रेड {grade}\nजितना पता है उसमें कुछ ज़्यादा नहीं, पर इसका {missing} हमारे पास नहीं है, "
                       "पैकेट देख लें।",
         "no_data_product": "❔ *{name}*\nइसका न्यूट्रिशन लेबल अभी हमारे पास नहीं है, इसलिए जाँच नहीं कर सकता।",
-        "more_hint": "सस्ता और सबसे सेहतमंद विकल्प देखने के लिए *MORE* लिखें।",
+        "more_hint": "और विकल्पों के लिए *MORE* लिखें, या ₹20 तक के स्वैप के लिए *budget=20*।",
+        "ladder_head": "💡 *तीन दामों पर सेहतमंद स्वैप* (प्रति सर्विंग{yours}):",
+        "ladder_yours": ", आपका ₹{p}",
+        "ladder_labels": {"Cheaper": "💰 सस्ता", "Similar price": "⚖️ लगभग उतना ही", "Premium": "💎 प्रीमियम"},
+        "price_serving": "₹{p} प्रति सर्विंग",
+        "price_same": "आपके जितना ही",
+        "price_less": "आपसे ₹{d} कम",
+        "price_more": "आपसे ₹{d} ज़्यादा",
+        "budget_head": "👛 *आपके ₹{b} बजट में सेहतमंद स्वैप* (प्रति सर्विंग):",
+        "budget_none": "👛 इसके लिए ₹{b} प्रति सर्विंग में कोई सेहतमंद विकल्प नहीं मिला। ये रहे तीन दामों पर विकल्प:",
+        "budget_footer": "_आपका ₹{b} बजट लागू है। हटाने के लिए *budget off* लिखें।_",
+        "budget_set": "👛 बजट तय: *₹{b} प्रति सर्विंग*। अब से इसी में सेहतमंद स्वैप दिखाऊँगा। तीन दाम वाले विकल्पों के लिए *budget off* लिखें।",
+        "budget_for": "👛 बजट तय: *₹{b} प्रति सर्विंग*। *{name}* के लिए इसमें सेहतमंद स्वैप:",
+        "budget_for_none": "👛 बजट तय: *₹{b} प्रति सर्विंग*। *{name}* के लिए इसमें कोई सेहतमंद विकल्प नहीं है। सबसे सस्ता सेहतमंद स्वैप: {cheapest}।",
+        "budget_off": "👛 बजट हटा दिया। अब फिर से तीन दामों पर स्वैप दिखेंगे।",
+        "budget_bad": "👛 बजट प्रति सर्विंग नंबर में भेजें, जैसे *budget=20*।",
         "more_head": "🔁 *{name} के और स्वैप*",
         "more_none": "इसके लिए और स्वैप नहीं हैं। कोई दूसरा प्रोडक्ट भेजें!",
         "swap_labels": {"Same craving": "💙 वही स्वाद", "Cheaper": "💚 सस्ता", "Best for health": "💜 सेहत के लिए सबसे अच्छा"},
@@ -168,7 +198,7 @@ T["en"].update({
     "welcome_barcode": (
         "🙏 Namaste! I'm *PoshanScan*.\n\n"
         "Send me a *photo of a product's barcode*, or type what you're buying (e.g. _maggi, pepsi, parle g_), "
-        "and I'll tell you the one thing to watch and one easy swap.\n\n"
+        "and I'll tell you the one thing to watch and easy swaps at your price.\n\n"
         "🔒 To do this I store your scans (not your name). Your number is stored in scrambled form. "
         "Type *STOP* at any time to delete everything.\n\n"
         "Reply *YES* to agree and start. (हिंदी के लिए *HINDI* लिखें)"
@@ -176,14 +206,14 @@ T["en"].update({
     "ready_barcode": "✅ All set! Send a photo of a product's *barcode*, or type your list like:\n_maggi, thums up, parle g_",
     "help_barcode": "📷 Send a photo of a product's *barcode*, or type products / your shopping list "
                     "(e.g. _maggi, pepsi, marie_).\n"
-                    "*MORE* for more swaps · *WEEK* for your last 7 days · *HINDI* / *ENGLISH* to switch language · "
-                    "*STOP* to delete your data.",
+                    "*MORE* for more swaps · *budget=20* for swaps under ₹20 · *WEEK* for your last 7 days · "
+                    "*HINDI* / *ENGLISH* to switch language · *STOP* to delete your data.",
 })
 T["hi"].update({
     "welcome_barcode": "🙏 नमस्ते! मैं *PoshanScan* हूँ।\n\nप्रोडक्ट के *बारकोड* की फोटो भेजें, या जो खरीद रहे हैं उसका नाम लिखें।",
     "ready_barcode": "✅ तैयार! प्रोडक्ट के *बारकोड* की फोटो भेजें, या लिस्ट टाइप करें, जैसे:\n_maggi, thums up, parle g_",
     "help_barcode": "📷 प्रोडक्ट के *बारकोड* की फोटो भेजें, या प्रोडक्ट / शॉपिंग लिस्ट टाइप करें।\n"
-                    "*MORE* और स्वैप · *WEEK* पिछले 7 दिन · *ENGLISH* भाषा बदलने के लिए · *STOP* डेटा मिटाने के लिए।",
+                    "*MORE* और स्वैप · *budget=20* ₹20 तक के स्वैप · *WEEK* पिछले 7 दिन · *ENGLISH* भाषा बदलने के लिए · *STOP* डेटा मिटाने के लिए।",
 })
 # Hindi users still see the consent/privacy details in full.
 T["hi"]["welcome"] += "\n\n" + T["en"]["welcome"].split("\n\n", 1)[1]
@@ -216,14 +246,15 @@ def _amount_line(v: Verdict, nutrient: str, lang: str, serving: str) -> str:
 def swap_text(swap: Swap, nutrient: str | None, lang: str) -> str:
     """One swap as a sentence: team swaps carry price, grade, reason and what they save."""
     L = T.get(lang, T["en"])
-    if not swap.label:  # curated swap table
+    if not swap.label and swap.price is None:  # curated swap table
         s = swap.text
         if swap.pct_less and nutrient:
             s += t(lang, "pct_less", pct=swap.pct_less, nutrient=L["nutrient"][nutrient])
         if swap.cost_note:
             s += f", {swap.cost_note}"
         return s
-    price = f"{swap.cost_note}, " if swap.cost_note else ""
+    note = price_note(swap, lang) if swap.price is not None else swap.cost_note
+    price = f"{note}, " if note else ""
     s = t(lang, "swap_detail", name=swap.text, price=price, grade=swap.grade or "?", reason=swap.reason).strip()
     if swap.in_moderation:
         s += " " + t(lang, "moderation")
@@ -237,13 +268,40 @@ def swap_text(swap: Swap, nutrient: str | None, lang: str) -> str:
     return s
 
 
+def price_note(swap: Swap, lang: str) -> str:
+    """"₹4 a serving, ₹8 less than yours" (the comparison only when the scanned product's price is known)."""
+    note = t(lang, "price_serving", p=f"{swap.price:.0f}")
+    if swap.yours is None:
+        return note
+    diff = swap.price - swap.yours
+    if abs(diff) < 1:
+        return f"{note}, {t(lang, 'price_same')}"
+    return f"{note}, {t(lang, 'price_less' if diff < 0 else 'price_more', d=f'{abs(diff):.0f}')}"
+
+
+def options(swaps: list[Swap], lang: str, head: str) -> str:
+    """A heading, then one line per option: price-ladder options get their label, others a bullet."""
+    labels = T.get(lang, T["en"])["ladder_labels"]
+    lines = [head]
+    for s in swaps:
+        tag = f"*{labels[s.label]}:* " if s.label in labels else "• "
+        lines.append(tag + swap_text(s, None, lang))
+    return "\n".join(lines)
+
+
+def ladder_head(swaps: list[Swap], lang: str) -> str:
+    yours = swaps[0].yours if swaps else None
+    return t(lang, "ladder_head", yours=t(lang, "ladder_yours", p=f"{yours:.0f}") if yours is not None else "")
+
+
 CAPTIONS = {"imported": "source_off", "label photo": "source_label", "contributed": "source_contributed",
             "confirmed": "source_confirmed"}
 TEAM_CAPTIONS = {"openfoodfacts": "source_off", "estimate": "source_estimate", "lab_test": "source_old_test"}
 
 
-def warning(v: Verdict, swap: Swap | None, lang: str) -> str:
-    """Grade + every HIGH label, an amount line per flagged nutrient, the day bar for the worst one, one swap."""
+def warning(v: Verdict, swap: Swap | None, lang: str, choices: str = "") -> str:
+    """Grade + every HIGH label, an amount line per flagged nutrient, the day bar for the worst one,
+    then either the swap options (choices: price ladder or budget) or one swap."""
     p = v.product
     L = T.get(lang, T["en"])
     serving = (t(lang, "serving_pack", amt=p.serving, unit=p.unit) if p.serving
@@ -256,7 +314,9 @@ def warning(v: Verdict, swap: Swap | None, lang: str) -> str:
         t(lang, "daily", bar=_bar(v.pct_daily), pct=round(v.pct_daily)),
     ]
     lines += [_amount_line(v, n, lang, serving) for n in v.highs[1:]]
-    if swap:
+    if choices:
+        lines += ["", choices]
+    elif swap:
         lines += ["", t(lang, "try", swap=swap_text(swap, v.nutrient, lang))]
     caption = CAPTIONS.get(p.source) or (TEAM_CAPTIONS.get(p.confidence) if p.source == "team" else None)
     if caption:
@@ -267,11 +327,7 @@ def warning(v: Verdict, swap: Swap | None, lang: str) -> str:
 def more_swaps(name: str, swaps: list[Swap], lang: str) -> str:
     if not swaps:
         return t(lang, "more_none")
-    labels = T.get(lang, T["en"])["swap_labels"]
-    parts = [t(lang, "more_head", name=name)]
-    for s in swaps:
-        parts.append(f"*{labels.get(s.label, s.label)}:* {swap_text(s, None, lang)}")
-    return "\n\n".join(parts)
+    return "\n\n".join([t(lang, "more_head", name=name)] + ["• " + swap_text(s, None, lang) for s in swaps])
 
 
 def week_summary(w: dict, lang: str) -> str:

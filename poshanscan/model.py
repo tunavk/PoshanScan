@@ -35,6 +35,8 @@ class Product:
     group: str = ""               # sugary, salty, fried, fatty, clean, no data
     fried: bool | None = None
     craving: str = ""
+    reason: str = ""              # healthy alternatives: why it's a good swap ("Keeps the crunch, ...")
+    use_note: str = ""            # "everyday swap" / "in moderation"
 
     @property
     def sugar_used(self) -> float | None:

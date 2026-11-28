@@ -2,14 +2,14 @@
 import io
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import zxingcpp
 from PIL import Image
 
 from . import contrib, label_image, nudges, products, quality, store, swaps, team, vision
-from .messages import choose_list, more_swaps, t, warning, week_summary
+from .messages import choose_list, ladder_head, more_swaps, options, swap_text, t, warning, week_summary
 from .model import match_score, tokens
 from .products import Product
 from .scoring import score, Verdict
@@ -18,6 +18,8 @@ FLOW_TIMEOUT = 10 * 60      # "teach me this product" / "which one is it?" expir
 MATCH_SURE = 0.8            # front-of-pack match score needed to answer without asking
 MATCH_MARGIN = 0.15         # ...and how far ahead of the runner-up it must be
 MATCH_MAYBE = 0.5           # below this a candidate isn't worth offering
+BUDGET = re.compile(r"(?:budget|बजट)\s*[=:]?\s*(?:rs\.?|inr|₹)?\s*(\d+(?:\.\d+)?|off|none|clear|0)?\s*(?:rs|rupees|₹)?",
+                    re.IGNORECASE)
 
 
 @dataclass
@@ -92,11 +94,14 @@ def handle(msg: Incoming) -> list[Reply]:
         store.update_user(u, state=state)
         return [Reply(t(lang, "thanks_switch" if cmd == "1" else "thanks_keep"))]
     if cmd in {"more", "aur", "और"}:
-        p = team.BY_ID.get(state.get("more_id", ""))
+        p = _last_product(state)
         if not p:
             return [Reply(t(lang, "more_none"))]
         store.log(u, "more_swaps", p.name)
-        return [Reply(more_swaps(p.name, swaps.more(p), lang))]
+        return [Reply(more_swaps(p.name, swaps.more(score(p), state.get("shown", [])), lang))]
+    budget = BUDGET.fullmatch(cmd)
+    if budget:
+        return _handle_budget(u, lang, state, budget.group(1))
 
     if msg.images:
         return _handle_images(u, lang, state, msg.images)
@@ -321,7 +326,7 @@ def _handle_list(u, lang, items: list[str]) -> list[Reply]:
     replies = [Reply("\n\n".join([t(lang, "list_head", n=len(found), high=len(high))] + extras))]
     shown, rest = high[:MAX_LIST_WARNINGS], high[MAX_LIST_WARNINGS:]
     for v in shown:
-        replies.append(_warning_reply(u, lang, v, kind="list_item"))
+        replies.append(_warning_reply(u, lang, v, kind="list_item")[0])
     for v in rest:
         store.log(u, "list_item", v.product.name, v.nutrient)
     if rest:
@@ -350,29 +355,80 @@ def _verdict_replies(u, lang, p: Product, kind: str) -> list[Reply]:
     """A single product check: warning (or "nothing high"), plus today's reminder from the team's nudges."""
     v = score(p)
     state = store.get_user(u)["state"]
-    state.pop("last", None), state.pop("more_id", None)
+    state.pop("last", None), state.pop("last_product", None), state.pop("shown", None)
     if not v.is_high:
         store.log(u, kind, p.name, detail="no data" if v.no_data else "ok")
         nudge = "" if v.no_data else nudges.record_and_nudge(u, v, lang)  # praise, or "this one is fried"
         store.update_user(u, state=state)
         return [Reply(_ok_text(v, lang, praise=nudge))]
-    reply = _warning_reply(u, lang, v, kind, show_nudge=True)
+    reply, shown = _warning_reply(u, lang, v, kind, show_nudge=True, budget=state.get("budget"))
     reply.text += "\n\n" + t(lang, "feedback")
     state["last"] = p.name
-    if len(p.swaps) > 1:
+    state["last_product"], state["shown"] = asdict(p), shown
+    if len(swaps.candidates(v)) > len(shown):
         reply.text += "\n" + t(lang, "more_hint")
-        state["more_id"] = p.team_id
     store.update_user(u, state=state)
     return [reply]
 
 
-def _warning_reply(u, lang, v: Verdict, kind: str, show_nudge: bool = False) -> Reply:
-    """One warning + one swap for one product, logged for the weekly summary.
+def _choices(v: Verdict, lang: str, budget: float | None) -> tuple[str, list[swaps.Swap]]:
+    """Swaps under the shopper's budget if they set one, else three swaps at different prices."""
+    if budget is not None:
+        fits = swaps.under_budget(v, budget)
+        if fits:
+            text = options(fits, lang, t(lang, "budget_head", b=f"{budget:g}"))
+            return text + "\n" + t(lang, "budget_footer", b=f"{budget:g}"), fits
+    ladder = swaps.ladder(v)
+    if not ladder:
+        return "", []
+    head = t(lang, "budget_none", b=f"{budget:g}") if budget is not None else ladder_head(ladder, lang)
+    return options(ladder, lang, head), ladder
+
+
+def _warning_reply(u, lang, v: Verdict, kind: str, show_nudge: bool = False,
+                   budget: float | None = None) -> tuple[Reply, list[str]]:
+    """One warning for one product, logged for the weekly summary. A single check gets swap options
+    (three prices, or the shopper's budget) and returns the names shown; a list item gets one swap.
     Only single checks count as today's picks for the reminders: a shopping list is a plan, not what was eaten."""
-    swap = swaps.pick(v)
-    store.log(u, kind, v.product.name, v.nutrient, swap.text if swap else "")
-    body = warning(v, swap, lang)
+    choices, offered = _choices(v, lang, budget) if show_nudge else ("", [])
+    swap = offered[0] if offered else swaps.pick(v)
+    store.log(u, kind, v.product.name, v.nutrient, " / ".join(s.text for s in offered) or (swap.text if swap else ""))
+    body = warning(v, swap, lang, choices)
     nudge = show_nudge and nudges.record_and_nudge(u, v, lang, swap_name=swap.text if swap else "")
     if nudge:
         body += "\n\n📅 " + nudge
-    return Reply(body, image=label_image.render(v))
+    reply = Reply(body, image=label_image.render(v))
+    return reply, [s.text for s in offered] or ([swap.text] if swap else [])
+
+
+def _last_product(state: dict) -> Product | None:
+    d = state.get("last_product")
+    return Product(**d) if d else None
+
+
+def _handle_budget(u, lang, state, value: str | None) -> list[Reply]:
+    """budget=20: remember it, and show what fits for the product just checked (if it was flagged)."""
+    if value in ("off", "none", "clear", "0"):
+        state.pop("budget", None)
+        store.update_user(u, state=state)
+        return [Reply(t(lang, "budget_off"))]
+    if not value:
+        return [Reply(t(lang, "budget_bad"))]
+    budget = float(value)
+    state["budget"] = budget
+    store.update_user(u, state=state)
+    store.log(u, "budget", detail=f"{budget:g}")
+    p = _last_product(state)
+    v = score(p) if p else None
+    if not v or not v.is_high:
+        return [Reply(t(lang, "budget_set", b=f"{budget:g}"))]
+    fits = swaps.under_budget(v, budget)
+    if not fits:
+        cheapest = min(swaps.candidates(v), key=lambda s: s.price, default=None)
+        if not cheapest:
+            return [Reply(t(lang, "budget_set", b=f"{budget:g}"))]
+        return [Reply(t(lang, "budget_for_none", b=f"{budget:g}", name=p.name, cheapest=swap_text(cheapest, None, lang)))]
+    state["shown"] = state.get("shown", []) + [s.text for s in fits]
+    store.update_user(u, state=state)
+    text = options(fits, lang, t(lang, "budget_for", b=f"{budget:g}", name=p.name))
+    return [Reply(text + "\n" + t(lang, "budget_footer", b=f"{budget:g}"))]

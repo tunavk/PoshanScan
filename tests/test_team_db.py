@@ -3,6 +3,7 @@
     .venv/bin/python tests/test_team_db.py
 """
 import os
+import re
 import sys
 import tempfile
 import time
@@ -12,7 +13,7 @@ os.environ["POSHAN_DB"] = str(Path(tempfile.mkdtemp()) / "test.db")
 os.environ.pop("ANTHROPIC_API_KEY", None)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from poshanscan import bot, products, store, team  # noqa: E402
+from poshanscan import bot, products, store, swaps, team  # noqa: E402
 from poshanscan.model import Product  # noqa: E402
 from poshanscan.scoring import SETTINGS, THRESHOLDS, score  # noqa: E402
 
@@ -63,10 +64,35 @@ out = send(A, "good day")
 check("Grade E" in out and "HIGH IN SUGAR" in out and "HIGH IN SATURATED FAT" in out, "grade + every HIGH label")
 check("Amla (₹6 a serving, grade A)" in out and "Saves 1.7 tsp sugar" in out, "team's Same craving swap with price and saving")
 check("Reply *MORE*" in out, "offers MORE")
+check("Cheaper:" in out and "Similar price:" in out and "Premium:" in out, "swaps at three prices")
 out = send(A, "more")
-check("Cheaper" in out and "Best for health" in out, "MORE shows the Cheaper and Best for health cards")
+check(out.count("•") >= 2 and "Amla" not in out, "MORE shows other options, not the ones already shown")
 out = send(A, "pepsi")
 check("added sugar" in out, "says 'added sugar' when the label gives it")
+
+print("\n=== Price ladder relative to the product's price, and budget=x")
+pepsi = team.search("pepsi", 1)[0][0]
+ladder = swaps.ladder(score(pepsi))
+yours = pepsi.price_per_serving
+check([s.label for s in ladder] == ["Cheaper", "Similar price", "Premium"], "cheap, mid and expensive options")
+check(ladder[0].price < yours < ladder[2].price, f"cheap below ₹{yours:.0f}, premium above it")
+mid_gap = abs(ladder[1].price - yours)
+check(all(abs(s.price - yours) >= mid_gap for s in swaps.candidates(score(pepsi)) if s.grade in "AB"),
+      "mid-range is the healthy option closest to the product's price")
+check(all(s.grade in "AB" and not score(s.product).is_high for s in ladder), "every option is healthy")
+check("less than yours" in out and "more than yours" in out, "compares each price with the product's")
+D = "whatsapp:+910000000104"
+send(D, "yes")
+send(D, "pepsi")
+out = send(D, "budget=10")
+prices = [float(x) for x in re.findall(r"₹(\d+) a serving", out)]
+check(prices and all(x <= 10 for x in prices), f"budget=10 lists options at ₹10 or less ({prices})")
+out = send(D, "kurkure")
+check("under your ₹10 budget" in out, "the budget is remembered for the next scan")
+out = send(D, "budget off")
+check("cleared" in out, "budget off clears it")
+out = send(D, "Budget = ₹5")
+check("₹5 a serving" in out, "accepts 'Budget = ₹5'")
 
 print("\n=== Clean, partial and no-data products")
 out = send(A, "diet coke")

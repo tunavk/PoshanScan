@@ -1,13 +1,20 @@
-"""Pick ONE realistic, affordable alternative.
+"""Healthier alternatives for a flagged product.
 
-Team database products carry three matched swaps (Same craving, Cheaper, Best for health); the first
-is shown and the other two are kept for the MORE reply. Everything else uses the curated swap table.
+ladder(): three swaps at different prices, relative to the scanned product's price per serving:
+  Cheaper (healthiest option below it), Similar price (closest to it), Premium (healthiest option above it).
+  Candidates are the team's healthy alternatives for the same craving, plus the swaps the team matched to
+  this product, that score better than it and aren't high in anything.
+under_budget(): the healthiest candidates at or under a shopper's budget (per serving).
+pick(): ONE swap, used in shopping lists and when there aren't enough priced candidates for a ladder.
+  Team products use their "Same craving" swap; everything else uses the curated swap table.
 """
 import csv
 from dataclasses import dataclass
+from statistics import median
 
+from . import team
 from .products import BY_BARCODE, DATA, Product
-from .scoring import THRESHOLDS, Verdict, amount_of
+from .scoring import GRADE_ORDER, THRESHOLDS, TSP_G, Verdict, amount_of, per_serving, score
 
 MIN_IMPROVEMENT = 0.25  # a product swap must be at least 25% lower in the flagged nutrient
 
@@ -25,6 +32,8 @@ class Swap:
     sugar_saved_tsp: float | None = None
     salt_saved_g: float | None = None
     in_moderation: bool = False
+    price: float | None = None      # ₹ per serving (price-ladder / budget / MORE options)
+    yours: float | None = None      # the scanned product's ₹ per serving, when known
 
 
 def team_swap(s: dict) -> Swap:
@@ -37,9 +46,99 @@ def team_swap(s: dict) -> Swap:
     )
 
 
-def more(p: Product) -> list[Swap]:
-    """The team's other swap cards for MORE (Cheaper, Best for health)."""
-    return [team_swap(s) for s in p.swaps[1:]]
+# ---------- swaps at different prices ----------
+
+CHEAPER, SIMILAR, PREMIUM = "Cheaper", "Similar price", "Premium"
+
+
+def _saved(v: Verdict, alt: Product, nutrient: str) -> float | None:
+    """How much less sugar (tsp) / salt (g) a serving of the alternative has, for nutrients flagged high."""
+    if nutrient not in v.highs:
+        return None
+    mine, theirs = per_serving(v.product, nutrient), per_serving(alt, nutrient)
+    if mine is None or theirs is None or mine <= theirs:
+        return None
+    diff = mine - theirs
+    return round(diff / TSP_G, 1) if nutrient == "sugar" else round(diff, 1)
+
+
+def candidates(v: Verdict) -> list[Swap]:
+    """Priced healthy alternatives for this product, healthiest first."""
+    p = v.product
+    mine = GRADE_ORDER.index(v.grade) if v.grade in GRADE_ORDER else len(GRADE_ORDER)
+    linked = {s["alt_id"]: s for s in p.swaps}
+    out, seen = [], set()
+    for alt in team.ALTERNATIVES:
+        same_craving = alt.craving == p.craving if p.craving else (p.category != "any" and alt.category == p.category)
+        if not (same_craving or alt.team_id in linked) or alt.price_per_serving is None:
+            continue
+        a = score(alt)
+        if a.is_high or a.no_data or GRADE_ORDER.index(a.grade) >= mine or _new_problems(p, alt):
+            continue
+        if alt.name.lower() in seen or alt.name == p.name:
+            continue
+        seen.add(alt.name.lower())
+        team_card = linked.get(alt.team_id)
+        out.append(Swap(
+            text=alt.name, cost_note="", product=alt, label="", grade=a.grade,
+            reason=(team_card["reason"] if team_card else alt.reason),
+            sugar_saved_tsp=team_card["sugar_saved_tsp"] if team_card else _saved(v, alt, "sugar"),
+            salt_saved_g=team_card["salt_saved_g"] if team_card else _saved(v, alt, "salt"),
+            in_moderation=alt.use_note == "in moderation", price=alt.price_per_serving,
+        ))
+    out.sort(key=lambda s: (GRADE_ORDER.index(s.grade), score(s.product).ratio, s.price))
+    return out
+
+
+def _varied(swaps: list[Swap], limit: int, avoid: set[str] = frozenset()) -> list[Swap]:
+    """Up to `limit` swaps in the given order, different kinds of food first (three sodas aren't three options).
+    The team's reason line ("Keeps the fizz, ...") stands for the kind."""
+    seen, first, rest = set(avoid), [], []
+    for s in swaps:
+        (rest if s.reason in seen else first).append(s)
+        seen.add(s.reason)
+    return (first + rest)[:limit]
+
+
+def ladder(v: Verdict) -> list[Swap]:
+    """Cheaper / Similar price / Premium, relative to the product's price per serving
+    (or to the middle of the candidates' prices when the product's price isn't known)."""
+    pool = candidates(v)
+    if len(pool) < 2:
+        return []
+    yours = v.product.price_per_serving
+    ref = yours if yours is not None else median(s.price for s in pool)
+    good = [s for s in pool if s.grade in "AB"] or pool
+    similar = min(good, key=lambda s: (round(abs(s.price - ref), 1), GRADE_ORDER.index(s.grade)))
+    low, high = min(ref, similar.price), max(ref, similar.price)
+    # pool is healthiest first, so the first match is the healthiest; ties go to the closer price
+    below = sorted((s for s in pool if s.price < low - 0.5), key=lambda s: (GRADE_ORDER.index(s.grade), -s.price))
+    above = sorted((s for s in pool if s.price > high + 0.5), key=lambda s: (GRADE_ORDER.index(s.grade), s.price))
+    cheaper = next(iter(_varied(below, 1, {similar.reason})), None)
+    premium = next(iter(_varied(above, 1, {similar.reason} | ({cheaper.reason} if cheaper else set()))), None)
+    out = []
+    for label, s in ((CHEAPER, cheaper), (SIMILAR, similar), (PREMIUM, premium)):
+        if s:
+            s.label, s.yours = label, yours
+            out.append(s)
+    return out
+
+
+def under_budget(v: Verdict, budget: float, limit: int = 3) -> list[Swap]:
+    yours = v.product.price_per_serving
+    fits = _varied([s for s in candidates(v) if s.price <= budget + 0.01], limit)
+    for s in fits:
+        s.yours = yours
+    return fits
+
+
+def more(v: Verdict, shown: list[str], limit: int = 4) -> list[Swap]:
+    """Other healthy options not already shown, cheapest first."""
+    rest = _varied([s for s in candidates(v) if s.text not in shown], limit)
+    rest.sort(key=lambda s: s.price)
+    for s in rest:
+        s.yours = v.product.price_per_serving
+    return rest
 
 
 def _load():

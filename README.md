@@ -39,6 +39,13 @@ resets to the consent step. `.venv/bin/python simulate.py` is the same chat in t
 Type `yes`, then things like `good day`, `pepsi`, `samosa`, `mcaloo tikki`, `oreo, lays, diet coke`, `8901058000290`,
 or `/img path/to/barcode.jpg`. `more` (other swaps), `week` (last 7 days), `hindi`, `english`, `stop` also work.
 
+**Swaps at three prices.** A flagged product gets three healthier swaps from the team's alternatives for the same
+craving, priced per serving relative to the product: *Cheaper* (the healthiest option below its price), *Similar price*
+(the healthy option closest to its price) and *Premium* (the healthiest option above it). When the product's price
+isn't known, the middle of the options' prices stands in for it. `budget=20` (also `budget 20`, `Budget = ₹20`)
+lists healthier swaps at ₹20 a serving or less, for the product just checked and for every scan after it, until
+`budget off`. Shopping lists still get one swap per item.
+
 ## 2. Connect to real WhatsApp (Twilio sandbox, ~15 min)
 
 1. Create a free account at twilio.com. In the console, open **Messaging → Try it out → Send a WhatsApp message**.
