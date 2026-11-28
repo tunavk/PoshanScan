@@ -40,7 +40,7 @@ def item(sugar=None, added=None, sodium=None, satfat=None, form="solid"):
 
 
 print("=== Data loaded from the spreadsheet import")
-check(len(team.PRODUCTS) == 403, f"403 team products ({len(team.PRODUCTS)})")
+check(len(team.PRODUCTS) == 475, f"475 team products ({len(team.PRODUCTS)})")
 check(len(team.ALTERNATIVES) > 300, f"healthy alternatives with nutrition ({len(team.ALTERNATIVES)})")
 check(THRESHOLDS == SETTINGS["limits"] and THRESHOLDS["solid"]["sugar"] == 10, "limits come from the Read Me yellow cells")
 bad = [p.name for p in team.PRODUCTS if any(w in p.name.lower() for w in ("slum", "not stated", "presumed", "street /"))]
@@ -62,7 +62,10 @@ A = "whatsapp:+910000000101"
 send(A, "yes")
 out = send(A, "good day")
 check("Grade E" in out and "HIGH IN SUGAR" in out and "HIGH IN SATURATED FAT" in out, "grade + every HIGH label")
-check("Amla (₹6 a serving, grade A)" in out and "Saves 1.7 tsp sugar" in out, "team's Same craving swap with price and saving")
+check("Amla (₹6 a serving, ₹1 less than yours, grade A)" in out and "Saves 1.7 tsp sugar" in out,
+      "team's swap with price, comparison and saving")
+marie = send(A, "marie gold")
+check("usually about ₹3" in marie and "than a typical one" in marie, "typical price for this type when there's no MRP")
 check("Reply *MORE*" in out, "offers MORE")
 check("Cheaper:" in out and "Similar price:" in out and "Premium:" in out, "swaps at three prices")
 out = send(A, "more")

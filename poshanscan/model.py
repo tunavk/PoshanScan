@@ -35,6 +35,8 @@ class Product:
     group: str = ""               # sugary, salty, fried, fatty, clean, no data
     fried: bool | None = None
     craving: str = ""
+    ref_price: float | None = None  # ₹ per serving to compare swaps with: its own price, or typical for its type
+    price_basis: str = ""           # "own price" / "typical price for this type" / "no price"
     reason: str = ""              # healthy alternatives: why it's a good swap ("Keeps the crunch, ...")
     use_note: str = ""            # "everyday swap" / "in moderation"
 

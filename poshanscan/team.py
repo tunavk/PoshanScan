@@ -1,7 +1,7 @@
 """The team's food database (data/team, built by scripts/import_team_db.py from the spreadsheet).
 
-The most trusted source: 403 products (packaged, QSR chains, street food), each graded and given up to
-three matched swaps, plus the 375 healthy alternatives those swaps come from (also scannable/searchable).
+The most trusted source: 475 products (packaged, QSR chains, street food), each graded and given up to
+three matched swaps, plus the 380 healthy alternatives those swaps come from (also scannable/searchable).
 """
 import csv
 import json
@@ -107,6 +107,8 @@ def _product(r: dict, alts: dict[str, dict]) -> Product:
         serving=num(r["serving_g"]), pack=num(r["pack_size"]), price_inr=num(r["mrp_inr"]),
         barcode=r["barcode"], source="team", team_id=r["ID"], confidence=r["confidence"],
         group=r["poshanscan_group"], fried=fried, craving=r["craving"], swaps=_swaps(r, alts),
+        ref_price=num(r.get("ref_price_per_serving")) or num(r["price_per_serving"]),
+        price_basis=r.get("price_basis", ""),
         aliases=[a.lower() for a in {f"{r['brand']} {r['product_name']}", r["product_name"], r["display_name"],
                                      f"{r['product_name']} {r['variant']}".strip()} if a.strip()],
     )

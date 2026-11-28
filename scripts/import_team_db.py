@@ -1,10 +1,10 @@
 """Import the team's food database spreadsheet into the files the bot reads.
 
     .venv/bin/pip install -r scripts/requirements-import.txt
-    .venv/bin/python scripts/import_team_db.py "path/to/PoshanScan food database v2.xlsx"
+    .venv/bin/python scripts/import_team_db.py "path/to/PoshanScan_food_database_v3.xlsx"
 
 Writes poshanscan/data/team/:
-    products.csv      Products sheet: 403 packaged, QSR and street items with three swaps each
+    products.csv      Products sheet: packaged, QSR and street items with up to three swaps each
     alternatives.csv  Healthy Alternatives sheet: the swap pool (also scannable / searchable)
     settings.json     the yellow cells on "Read Me": warning limits, daily limits, grade bands
     nudges.json       the Nudge Messages templates and group words
@@ -25,7 +25,7 @@ OUT = ROOT / "poshanscan" / "data" / "team"
 PRODUCT_COLUMNS = [
     "ID", "barcode", "brand", "product_name", "variant", "display_name", "category", "subcategory",
     "swap_category", "craving", "poshanscan_group", "limit_set", "unit", "pack_size", "serving_g",
-    "mrp_inr", "price_per_serving", "energy_kcal", "total_sugar_g", "added_sugar_g", "sat_fat_g",
+    "mrp_inr", "price_per_serving", "ref_price_per_serving", "price_basis", "energy_kcal", "total_sugar_g", "added_sugar_g", "sat_fat_g",
     "sodium_mg", "total_fat_g", "carbs_g", "protein_g", "fried", "confidence", "data_status",
     "swap_name", "cheaper_swap_name",
 ] + [f"s{i}_{f}" for i in (1, 2, 3) for f in (

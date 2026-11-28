@@ -43,6 +43,10 @@ T = {
         "more_hint": "Reply *MORE* for other options, or *budget=20* for swaps under ₹20 a serving.",
         "ladder_head": "💡 *Healthier swaps at three prices* (per serving{yours}):",
         "ladder_yours": ", yours is ₹{p}",
+        "ladder_typical": ", one like yours is usually about ₹{p}",
+        "price_same_typ": "about the same as a typical one",
+        "price_less_typ": "₹{d} less than a typical one",
+        "price_more_typ": "₹{d} more than a typical one",
         "ladder_labels": {"Cheaper": "💰 Cheaper", "Similar price": "⚖️ Similar price", "Premium": "💎 Premium"},
         "price_serving": "₹{p} a serving",
         "price_same": "about the same as yours",
@@ -133,6 +137,10 @@ T = {
         "more_hint": "और विकल्पों के लिए *MORE* लिखें, या ₹20 तक के स्वैप के लिए *budget=20*।",
         "ladder_head": "💡 *तीन दामों पर सेहतमंद स्वैप* (प्रति सर्विंग{yours}):",
         "ladder_yours": ", आपका ₹{p}",
+        "ladder_typical": ", ऐसा प्रोडक्ट आम तौर पर ₹{p} का",
+        "price_same_typ": "आम तौर पर जितना ही",
+        "price_less_typ": "आम तौर पर से ₹{d} कम",
+        "price_more_typ": "आम तौर पर से ₹{d} ज़्यादा",
         "ladder_labels": {"Cheaper": "💰 सस्ता", "Similar price": "⚖️ लगभग उतना ही", "Premium": "💎 प्रीमियम"},
         "price_serving": "₹{p} प्रति सर्विंग",
         "price_same": "आपके जितना ही",
@@ -273,10 +281,10 @@ def price_note(swap: Swap, lang: str) -> str:
     note = t(lang, "price_serving", p=f"{swap.price:.0f}")
     if swap.yours is None:
         return note
-    diff = swap.price - swap.yours
+    diff, typ = swap.price - swap.yours, "_typ" if swap.typical else ""
     if abs(diff) < 1:
-        return f"{note}, {t(lang, 'price_same')}"
-    return f"{note}, {t(lang, 'price_less' if diff < 0 else 'price_more', d=f'{abs(diff):.0f}')}"
+        return f"{note}, {t(lang, 'price_same' + typ)}"
+    return f"{note}, {t(lang, ('price_less' if diff < 0 else 'price_more') + typ, d=f'{abs(diff):.0f}')}"
 
 
 def options(swaps: list[Swap], lang: str, head: str) -> str:
@@ -291,7 +299,10 @@ def options(swaps: list[Swap], lang: str, head: str) -> str:
 
 def ladder_head(swaps: list[Swap], lang: str) -> str:
     yours = swaps[0].yours if swaps else None
-    return t(lang, "ladder_head", yours=t(lang, "ladder_yours", p=f"{yours:.0f}") if yours is not None else "")
+    if yours is None:
+        return t(lang, "ladder_head", yours="")
+    key = "ladder_typical" if swaps[0].typical else "ladder_yours"
+    return t(lang, "ladder_head", yours=t(lang, key, p=f"{yours:.0f}"))
 
 
 CAPTIONS = {"imported": "source_off", "label photo": "source_label", "contributed": "source_contributed",

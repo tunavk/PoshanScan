@@ -4,7 +4,7 @@ Which message wins when several apply (the team's order):
   1. streak: 3+ days in a row with a sugary / salty / fried pick (first such pick of the day)
   2. high sugar: running teaspoons for the day       (2nd+ high-sugar pick; the 1st is already in the warning)
   3. high salt: running grams of salt for the day     (2nd+ salty pick)
-  4. fried, with no sugar or salt warning
+  4. fried, with no sugar or salt warning; or high in saturated fat without being fried ("fatty")
   5. clean pick: praise
 English text is the team's (edit it in the spreadsheet); Hindi is built in below.
 """
@@ -22,6 +22,7 @@ HINDI = {
                   "यानी {days_worth} से भी ज़्यादा। {swap_name} भी वैसा ही स्वाद देगा।",
     "salt_n": "आज यह आपकी {ordinal} नमकीन चीज़ है, दिन के {limit_salt} ग्राम में से लगभग {salt_today} ग्राम।",
     "fat": "यह तली हुई चीज़ है। {swap_name} में भी वैसा ही कुरकुरापन है।",
+    "fatty": "इसमें सैचुरेटेड फैट ज़्यादा है। {swap_name} से भी उतना ही पेट भरेगा।",
     "streak": "लगातार {days} दिन से {group} चीज़ें। क्या आप तीन ऐसे स्वैप देखना चाहेंगे जो उतने ही {taste} हों?",
     "praise_1": "बढ़िया चुनाव, इसमें कुछ भी ज़्यादा नहीं है।",
     "praise_n": "बढ़िया चुनाव। आज की {count} साफ़-सुथरी चीज़ें।",
@@ -96,8 +97,11 @@ def record_and_nudge(u: str, v: Verdict, lang: str, swap_name: str = "") -> str:
         return _template(key, lang).format(ordinal=_ordinal(day["high_sugar"], lang), days_worth=days_worth, **fill)
     if "salt" in v.highs and day["high_salt"] >= 2:
         return _template("salt_n", lang).format(ordinal=_ordinal(day["high_salt"], lang), **fill)
-    if v.product.fried and not ({"sugar", "salt"} & set(v.highs)):
-        return _template("fat", lang).format(**fill)
+    if not ({"sugar", "salt"} & set(v.highs)):
+        if v.product.fried:
+            return _template("fat", lang).format(**fill)
+        if "satfat" in v.highs and _template("fatty", lang):
+            return _template("fatty", lang).format(**fill)
     if grp == "clean":
         n = day["clean"]
         return _template("praise_1" if n <= 1 else "praise_n", lang).format(count=n)

@@ -4,7 +4,7 @@ WhatsApp nutrition nudge: send a photo of a product's barcode (or type what you'
 and **one affordable swap**.
 
 **Barcode-first (default, free).** Barcodes are read on our own server (zxing-cpp), and typed names and lists are
-matched against the team's food database (403 products incl. McDonald's, KFC and street food, plus 375 healthy
+matched against the team's food database (475 products incl. McDonald's, KFC and street food, plus 380 healthy
 alternatives) and ~7,300 more from Open Food Facts. No API key or paid service is needed. Photos of pack fronts, nutrition tables and
 written lists are an optional extra (section 3). Without a key the bot never offers them.
 
@@ -102,11 +102,11 @@ newer data:
 
 ## Editing the data (no coding needed)
 
-**The team's food database is the main source.** Edit the spreadsheet (`PoshanScan food database v2.xlsx`), then:
+**The team's food database is the main source.** Edit the spreadsheet (`PoshanScan_food_database_v3.xlsx`), then:
 
 ```bash
 .venv/bin/pip install -r scripts/requirements-import.txt
-.venv/bin/python scripts/import_team_db.py "path/to/PoshanScan food database v2.xlsx"
+.venv/bin/python scripts/import_team_db.py "path/to/PoshanScan_food_database_v3.xlsx"
 ```
 
 This rewrites `poshanscan/data/team/` and the bot uses it on its next start. What the bot takes from the sheet:

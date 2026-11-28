@@ -34,6 +34,7 @@ class Swap:
     in_moderation: bool = False
     price: float | None = None      # ₹ per serving (price-ladder / budget / MORE options)
     yours: float | None = None      # the scanned product's ₹ per serving, when known
+    typical: bool = False           # ...and that price is the typical one for its type, not its own
 
 
 def team_swap(s: dict) -> Swap:
@@ -90,6 +91,14 @@ def candidates(v: Verdict) -> list[Swap]:
     return out
 
 
+def reference_price(p: Product) -> tuple[float | None, bool]:
+    """(₹ per serving to compare swaps with, whether it's the typical price for this type rather than its own).
+    The team's sheet gives one for most products; otherwise it's worked out from MRP, pack and serving."""
+    if p.ref_price is not None:
+        return p.ref_price, p.price_basis.startswith("typical")
+    return p.price_per_serving, False
+
+
 def _varied(swaps: list[Swap], limit: int, avoid: set[str] = frozenset()) -> list[Swap]:
     """Up to `limit` swaps in the given order, different kinds of food first (three sodas aren't three options).
     The team's reason line ("Keeps the fizz, ...") stands for the kind."""
@@ -106,7 +115,7 @@ def ladder(v: Verdict) -> list[Swap]:
     pool = candidates(v)
     if len(pool) < 2:
         return []
-    yours = v.product.price_per_serving
+    yours, typical = reference_price(v.product)
     ref = yours if yours is not None else median(s.price for s in pool)
     good = [s for s in pool if s.grade in "AB"] or pool
     similar = min(good, key=lambda s: (round(abs(s.price - ref), 1), GRADE_ORDER.index(s.grade)))
@@ -119,16 +128,16 @@ def ladder(v: Verdict) -> list[Swap]:
     out = []
     for label, s in ((CHEAPER, cheaper), (SIMILAR, similar), (PREMIUM, premium)):
         if s:
-            s.label, s.yours = label, yours
+            s.label, s.yours, s.typical = label, yours, typical
             out.append(s)
     return out
 
 
 def under_budget(v: Verdict, budget: float, limit: int = 3) -> list[Swap]:
-    yours = v.product.price_per_serving
+    yours, typical = reference_price(v.product)
     fits = _varied([s for s in candidates(v) if s.price <= budget + 0.01], limit)
     for s in fits:
-        s.yours = yours
+        s.yours, s.typical = yours, typical
     return fits
 
 
@@ -136,8 +145,9 @@ def more(v: Verdict, shown: list[str], limit: int = 4) -> list[Swap]:
     """Other healthy options not already shown, cheapest first."""
     rest = _varied([s for s in candidates(v) if s.text not in shown], limit)
     rest.sort(key=lambda s: s.price)
+    yours, typical = reference_price(v.product)
     for s in rest:
-        s.yours = v.product.price_per_serving
+        s.yours, s.typical = yours, typical
     return rest
 
 
