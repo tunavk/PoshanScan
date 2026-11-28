@@ -154,6 +154,12 @@ Read from the team spreadsheet's Read Me sheet (`poshanscan/data/team/settings.j
 - Grades: each nutrient's value ÷ its limit gives A (≤ 0.25), B (≤ 0.5), C (≤ 1), D (≤ 2) or E (> 2). The overall grade
   is the worst letter, so D and E always mean a warning and A–C never do.
 - Reminders count single product checks only, not shopping-list items (a list is a plan, not what was eaten).
+- Every HIGH line is followed by its long-term health cost, worded from the WHO guidelines behind the limits:
+  sugar: weight gain, type 2 diabetes and tooth decay (WHO, *Guideline: Sugars intake for adults and children*, 2015);
+  salt: raised blood pressure, heart disease and stroke (WHO, *Guideline: Sodium intake for adults and children*,
+  2012); saturated fat: LDL cholesterol and heart disease (WHO, *Saturated fatty acid and trans-fatty acid intake for
+  adults and children*, 2023). ICMR-NIN's *Dietary Guidelines for Indians* (2024) make the same links. The wording is in
+  `poshanscan/messages.py` ("risk").
 
 ## Data collected (for the ethics section)
 

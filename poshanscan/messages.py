@@ -31,6 +31,10 @@ T = {
         "salt_line": "🧂 About *{amt:.1f} g of salt* in {serving}",
         "satfat_line": "🧈 About *{amt:.1f} g of saturated fat* in {serving}",
         "daily": "{bar} *{pct}%* of a whole day's limit (ICMR-NIN)",
+        # Long-term health cost of each nutrient, from the WHO guidelines behind the limits (see README)
+        "risk": {"sugar": "🩺 _Too much sugar over time raises the risk of weight gain, type 2 diabetes and tooth decay._",
+                 "salt": "🩺 _Too much salt over time raises blood pressure, and with it the risk of heart disease and stroke._",
+                 "satfat": "🩺 _Too much saturated fat over time raises LDL (\"bad\") cholesterol and the risk of heart disease._"},
         "try": "💡 *Try instead:* {swap}",
         "pct_less": " ({pct}% less {nutrient})",
         "nutrient": {"sugar": "sugar", "salt": "salt", "satfat": "saturated fat"},
@@ -128,6 +132,9 @@ T = {
         "salt_line": "🧂 {serving} में लगभग *{amt:.1f} ग्राम नमक*",
         "satfat_line": "🧈 {serving} में लगभग *{amt:.1f} ग्राम सैचुरेटेड फैट*",
         "daily": "{bar} पूरे दिन की सीमा का *{pct}%* (ICMR-NIN)",
+        "risk": {"sugar": "🩺 _लंबे समय तक ज़्यादा चीनी से वज़न बढ़ने, टाइप 2 डायबिटीज़ और दाँतों की सड़न का खतरा बढ़ता है।_",
+                 "salt": "🩺 _लंबे समय तक ज़्यादा नमक से ब्लड प्रेशर बढ़ता है, और उससे दिल की बीमारी और स्ट्रोक का खतरा।_",
+                 "satfat": "🩺 _लंबे समय तक ज़्यादा सैचुरेटेड फैट से खराब (LDL) कोलेस्ट्रॉल और दिल की बीमारी का खतरा बढ़ता है।_"},
         "try": "💡 *इसकी जगह आज़माएँ:* {swap}",
         "pct_less": " ({pct}% कम {nutrient})",
         "nutrient": {"sugar": "चीनी", "salt": "नमक", "satfat": "सैचुरेटेड फैट"},
@@ -317,8 +324,8 @@ TEAM_CAPTIONS = {"openfoodfacts": "source_off", "estimate": "source_estimate", "
 
 
 def warning(v: Verdict, swap: Swap | None, lang: str, choices: str = "") -> str:
-    """Grade + every HIGH label, an amount line per flagged nutrient, the day bar for the worst one,
-    then either the swap options (choices: price ladder or budget) or one swap."""
+    """Grade + every HIGH label, an amount line per flagged nutrient (the worst one with the day bar), each
+    followed by its long-term health cost, then either the swap options (price ladder or budget) or one swap."""
     p = v.product
     L = T.get(lang, T["en"])
     serving = (t(lang, "serving_pack", amt=p.serving, unit=p.unit) if p.serving
@@ -329,8 +336,10 @@ def warning(v: Verdict, swap: Swap | None, lang: str, choices: str = "") -> str:
         f"*{p.name}*",
         _amount_line(v, v.nutrient, lang, serving),
         t(lang, "daily", bar=_bar(v.pct_daily), pct=round(v.pct_daily)),
+        L["risk"][v.nutrient],
     ]
-    lines += [_amount_line(v, n, lang, serving) for n in v.highs[1:]]
+    for n in v.highs[1:]:
+        lines += [_amount_line(v, n, lang, serving), L["risk"][n]]
     if choices:
         lines += ["", choices]
     elif swap:

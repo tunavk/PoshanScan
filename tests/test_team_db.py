@@ -67,6 +67,8 @@ check("Amla (₹6 a serving, ₹1 less than yours, grade A)" in out and "Saves 1
 marie = send(A, "marie gold")
 check("usually about ₹3" in marie and "than a typical one" in marie, "typical price for this type when there's no MRP")
 check("Reply *MORE*" in out, "offers MORE")
+check("type 2 diabetes" in out and "heart disease" in out, "health cost for every HIGH nutrient (sugar, sat fat)")
+check(out.index("cholesterol") < out.index("teaspoons of sugar") < out.index("diabetes"), "each right under its amount")
 check("Cheaper:" in out and "Similar price:" in out and "Premium:" in out, "swaps at three prices")
 out = send(A, "more")
 check(out.count("•") >= 2 and "Amla" not in out, "MORE shows other options, not the ones already shown")
