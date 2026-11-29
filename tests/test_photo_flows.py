@@ -52,7 +52,7 @@ FAKE_PHOTOS = {
 
 vision.read_photo = lambda image, mime: FAKE_PHOTOS.get(image)
 products._open_food_facts = lambda code: None  # no live lookups: keep the test offline and repeatable
-bot._decode_barcode = lambda image: image.split(b":")[1].decode() if image.startswith(b"BARCODE:") else None
+bot._decode_barcodes = lambda image: image.split(b":")[1].decode().split(",") if image.startswith(b"BARCODE:") else []
 
 
 def send(phone, text="", *photos):
@@ -146,6 +146,28 @@ check("couldn't make out" in send(A, "", b"blur"), "unreadable photo gets a help
 send(B, "stop")
 out = send(C, "", f"BARCODE:{NEW_CODE}".encode())
 check("Zzyzx" in out, "product taught by a user who left is still available (anonymised)")
+
+print("\n=== 10. Several products in one photo: three-price swaps for each")
+D = "whatsapp:+910000000004"
+send(D, "yes")
+FAKE_PHOTOS[b"shelf"] = dict(front("Britannia", "Good Day", "Cashew", "biscuit"),
+                             products=[{"brand": "Britannia", "name": "Good Day", "variant": "Cashew"},
+                                       {"brand": "Pepsi", "name": "Pepsi", "variant": ""},
+                                       {"brand": "Kurkure", "name": "Kurkure", "variant": "Masala Munch"},
+                                       {"brand": "Coca-Cola", "name": "Diet Coke", "variant": ""}])
+out = send(D, "", b"shelf")
+check("I checked *4* item(s)" in out, "every pack in the photo is checked")
+check(out.count("Similar price:") == 3 and "Try instead" not in out, "three price options for each flagged pack")
+check("Look fine: Coca-Cola Diet Coke" in out, "the clean pack is listed as fine")
+send(D, "budget=10")
+out = send(D, "", b"shelf")
+check(out.count("under your ₹10 budget") + out.count("Nothing healthier under ₹10") == 3, "uses the budget for each pack")
+out = send(D, "", b"BARCODE:8901063093355,8902080104024")
+check("I checked *2* item(s)" in out, "two barcodes in one photo: both checked")
+out = send(D, "", b"maggi-front", b"lays-front")
+check("Maggi" in out and "Lay" in out and "item(s)" in out, "fronts of different packs across photos: both checked")
+out = send(D, "", b"crunchies-front", b"crunchies-front")
+check("item(s)" not in out, "two photos of the same pack: still a single product")
 
 print(f"\n{'All checks passed' if not failures else f'{failures} check(s) FAILED'}")
 sys.exit(1 if failures else 0)

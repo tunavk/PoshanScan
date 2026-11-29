@@ -39,6 +39,17 @@ SCHEMA = {
             "required": ["brand", "name", "variant", "pack_size", "category", "is_liquid"],
             "additionalProperties": False,
         },
+        "products": {
+            "type": "array",
+            "description": "product_photo: every distinct pack visible in the photo (one entry each).",
+            "items": {
+                "type": "object",
+                "properties": {"brand": {"type": "string"}, "name": {"type": "string"},
+                               "variant": {"type": "string"}},
+                "required": ["brand", "name", "variant"],
+                "additionalProperties": False,
+            },
+        },
         "label": {
             "type": "object",
             "properties": {
@@ -53,7 +64,7 @@ SCHEMA = {
             "additionalProperties": False,
         },
     },
-    "required": ["kind", "items", "product", "label"],
+    "required": ["kind", "items", "product", "products", "label"],
     "additionalProperties": False,
 }
 
@@ -62,10 +73,12 @@ PROMPT = """This photo was sent to an Indian grocery nutrition assistant. Classi
 - nutrition_label: a nutrition information table. Copy the per-100g or per-100ml column values exactly.
   If only per-serving values exist, set per to "unknown". Use null for anything not printed.
   sugar_g is total sugars. pack/serving sizes are in g or ml.
-- product_photo: the front of one packaged product. Copy the brand, product name and flavour/variant
-  exactly as printed (in English letters), the pack size in g or ml if printed, and pick the closest category.
+- product_photo: the front of one or more packaged products. In product, copy the most prominent pack's
+  brand, product name and flavour/variant exactly as printed (in English letters), its pack size in g or ml
+  if printed, and pick the closest category. In products, list every distinct pack you can read
+  (brand, name, variant), the main one included; skip repeats of the same pack and packs you can't read.
 - other: anything else.
-Fill unused fields with empty values (empty list, empty strings, "any", false, "unknown", nulls).
+Fill unused fields with empty values (empty lists, empty strings, "any", false, "unknown", nulls).
 Do not guess numbers or names that are not printed."""
 
 

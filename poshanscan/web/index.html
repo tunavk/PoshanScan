@@ -283,8 +283,8 @@ fetch("/api/info").then((r) => r.json()).then((info) => {
   photos = info.photos;
   if (!photos) return;
   $("lead").textContent = "Type a product, a list or a barcode, or point the camera at a pack: the front, " +
-    "the nutrition label or the barcode. You get one clear warning and one affordable swap.";
-  $("camHint").textContent = "Point at the front of the pack, its nutrition label or barcode";
+    "the nutrition label or the barcode, or several packs at once. You get one clear warning and swaps at your price.";
+  $("camHint").textContent = "Point at the front of a pack (or a few packs), its nutrition label or barcode";
   text.placeholder = "Type, or send a photo of a pack";
 }).catch(() => {});
 

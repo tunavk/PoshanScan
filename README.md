@@ -13,6 +13,7 @@ WhatsApp → Twilio → /whatsapp webhook (server.py)
   → bot.py: consent / commands / route input (all photos in a message are read together)
       ├─ barcode            → zxing-cpp decodes → products.py lookup
       ├─ front of pack      → vision.py (Claude) reads brand/name/flavour → products.search → "Which one is it?" if unsure
+      ├─ several packs      → every pack (or barcode) in the photo(s) is checked like a list, three-price swaps for each
       ├─ nutrition table    → vision.py reads the numbers → answer straight away + remember the product (contrib.py)
       ├─ list photo         → vision.py reads the items
       └─ typed text         → barcode digits, or fuzzy-matched shopping list
@@ -44,7 +45,8 @@ craving, priced per serving relative to the product: *Cheaper* (the healthiest o
 (the healthy option closest to its price) and *Premium* (the healthiest option above it). When the product's price
 isn't known, the middle of the options' prices stands in for it. `budget=20` (also `budget 20`, `Budget = ₹20`)
 lists healthier swaps at ₹20 a serving or less, for the product just checked and for every scan after it, until
-`budget off`. Shopping lists still get one swap per item.
+`budget off`. Typed and photographed shopping lists still get one swap per item, but a photo of several packs
+(or several barcodes) gets the three price options, or the budget options, for every flagged pack.
 
 **Fast-food chains.** For McDonald's, KFC, Burger King and Domino's items, the team's QSR Swaps sheet adds the
 lighter pick on the same menu first ("🍔 Lighter on the same menu: Veg Surprise Burger, about 73% lighter on

@@ -117,30 +117,31 @@ def handle(msg: Incoming) -> list[Reply]:
 
 # ---------- images ----------
 
-def _decode_barcode(image: bytes) -> str | None:
+def _decode_barcodes(image: bytes) -> list[str]:
+    """Every product barcode in the photo (a shopper may photograph several packs at once)."""
     try:
         img = Image.open(io.BytesIO(image))
     except Exception:
-        return None
+        return []
     for candidate in (img, img.convert("L")):
-        results = zxingcpp.read_barcodes(candidate)
-        for r in results:
-            if r.text and r.text.isdigit():
-                return r.text
-    return None
+        codes = list(dict.fromkeys(r.text for r in zxingcpp.read_barcodes(candidate) if r.text and r.text.isdigit()))
+        if codes:
+            return codes
+    return []
 
 
 def _handle_images(u, lang, state, images: list[tuple[bytes, str]]) -> list[Reply]:
     """Read every photo in the message (a shopper may send barcode + front + label together),
-    merge with any "teach me this product" flow in progress, then decide what to answer."""
+    merge with any "teach me this product" flow in progress, then decide what to answer.
+    Several products (in one photo or across photos) are checked like a shopping list."""
     teach = state.get("teach") or {}
-    new_code, front, label, listed, label_unreadable = "", teach.get("front"), None, [], False
+    codes, fronts, front, label, listed, label_unreadable = [], [], teach.get("front"), None, [], False
     for image, mime in images[:4]:
-        code = _decode_barcode(image)
-        if code:
-            if code != teach.get("barcode"):  # a different product: drop the flow in progress
+        found = _decode_barcodes(image)
+        if found:
+            if not codes and found[0] != teach.get("barcode"):  # a different product: drop the flow in progress
                 teach, front = {}, None
-            new_code = code
+            codes += [c for c in found if c not in codes]
             continue
         seen = vision.read_photo(image, mime)
         if not seen:
@@ -150,11 +151,19 @@ def _handle_images(u, lang, state, images: list[tuple[bytes, str]]) -> list[Repl
                 label = seen["label"]
             else:
                 label_unreadable = True
-        elif seen["kind"] == "product_photo" and (seen["product"]["brand"] or seen["product"]["name"]):
-            front = seen["product"]
+        elif seen["kind"] == "product_photo":
+            packs = [x for x in seen.get("products") or [] if x["brand"] or x["name"]]
+            main = seen["product"] if seen["product"]["brand"] or seen["product"]["name"] else None
+            fronts += packs or ([main] if main else [])
+            front = main or (packs[0] if packs else front)
         elif seen["kind"] == "shopping_list" and seen["items"]:
             listed = seen["items"]
 
+    names = list(dict.fromkeys(_front_name(f) for f in fronts))
+    if not label and (len(codes) > 1 or len(names) > 1):
+        items = [products.by_barcode(c) or f"barcode {c}" for c in codes] + names
+        return _handle_list(u, lang, items, priced=True)
+    new_code = codes[0] if codes else ""
     if label:
         return _from_label(u, lang, state, teach, label, new_code or teach.get("barcode", ""), front)
     if label_unreadable:
@@ -290,10 +299,12 @@ def _handle_barcode(u, lang, code: str, front: dict | None = None) -> list[Reply
 MAX_LIST_WARNINGS = 5  # beyond this, extra flagged items are just named, so the chat isn't flooded
 
 
-def _handle_list(u, lang, items: list[str]) -> list[Reply]:
+def _handle_list(u, lang, items: list[str | Product], priced: bool = False) -> list[Reply]:
+    """Check several products at once: a typed or photographed list (one swap each), or several packs
+    photographed together (priced=True: swaps at three prices, or under the budget, for each)."""
     found, unknown = [], []
     for it in items:
-        p = products.by_name(it)
+        p = it if isinstance(it, Product) else products.by_name(it)
         (found if p else unknown).append(p or it)
     # de-duplicate (same product written twice)
     found = list({p.name: p for p in found}.values())
@@ -325,14 +336,15 @@ def _handle_list(u, lang, items: list[str]) -> list[Reply]:
 
     replies = [Reply("\n\n".join([t(lang, "list_head", n=len(found), high=len(high))] + extras))]
     shown, rest = high[:MAX_LIST_WARNINGS], high[MAX_LIST_WARNINGS:]
+    keep = {k: x for k, x in store.get_user(u)["state"].items() if k == "budget"}
     for v in shown:
-        replies.append(_warning_reply(u, lang, v, kind="list_item")[0])
+        replies.append(_warning_reply(u, lang, v, kind="list_item", priced=priced, budget=keep.get("budget"))[0])
     for v in rest:
         store.log(u, "list_item", v.product.name, v.nutrient)
     if rest:
         replies[-1].text += "\n\n" + t(lang, "list_more", items=", ".join(v.product.name for v in rest))
     replies[-1].text += "\n\n" + t(lang, "list_feedback")
-    store.update_user(u, state={"last": ", ".join(v.product.name for v in shown)})
+    store.update_user(u, state={**keep, "last": ", ".join(v.product.name for v in shown)})
     return replies
 
 
@@ -406,12 +418,14 @@ def _priced_choices(v: Verdict, lang: str, budget: float | None) -> tuple[str, l
 
 
 def _warning_reply(u, lang, v: Verdict, kind: str, show_nudge: bool = False,
-                   budget: float | None = None) -> tuple[Reply, list[str]]:
-    """One warning for one product, logged for the weekly summary. A single check gets swap options
-    (three prices, or the shopper's budget) and returns the names shown; a list item gets one swap.
-    Only single checks count as today's picks for the reminders: a shopping list is a plan, not what was eaten."""
-    choices, offered = _choices(v, lang, budget) if show_nudge else ("", [])
-    menu_swap = None if show_nudge else _same_menu(v, lang)[1]  # shopping lists: the same-menu pick is the one swap
+                   budget: float | None = None, priced: bool = False) -> tuple[Reply, list[str]]:
+    """One warning for one product, logged for the weekly summary. A single check (or a pack in a photo of
+    several, priced=True) gets swap options (three prices, or the shopper's budget) and returns the names
+    shown; a list item gets one swap. Only single checks count as today's picks for the reminders
+    (show_nudge): a shopping list is a plan, not what was eaten."""
+    with_options = show_nudge or priced
+    choices, offered = _choices(v, lang, budget) if with_options else ("", [])
+    menu_swap = None if with_options else _same_menu(v, lang)[1]  # shopping lists: the same-menu pick is the one swap
     swap = offered[0] if offered else menu_swap or swaps.pick(v)
     store.log(u, kind, v.product.name, v.nutrient, " / ".join(s.text for s in offered) or (swap.text if swap else ""))
     body = warning(v, swap, lang, choices)
