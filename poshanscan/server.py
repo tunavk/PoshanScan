@@ -1,5 +1,6 @@
-"""WhatsApp webhook via Twilio.
+"""PoshanScan server: a web chat on localhost (/), plus the WhatsApp webhook via Twilio (/whatsapp).
 
+The web chat runs the same bot as WhatsApp, so it is how we demo without a WhatsApp account.
 Twilio POSTs each incoming WhatsApp message to /whatsapp. We answer at once (Twilio times out
 after 15 s) and send the real replies through Twilio's REST API in the background.
 """
@@ -10,10 +11,11 @@ import os
 from pathlib import Path
 
 import httpx
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response
+from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import bot
+from . import bot, vision
 from .label_image import MEDIA_DIR
 
 SID = os.getenv("TWILIO_ACCOUNT_SID", "")
@@ -28,7 +30,33 @@ app.mount("/media", StaticFiles(directory=MEDIA_DIR), name="media")
 EMPTY_TWIML = '<?xml version="1.0" encoding="UTF-8"?><Response></Response>'
 
 
+WEB_DIR = Path(__file__).parent / "web"
+
+
 @app.get("/")
+def web_chat():
+    return FileResponse(WEB_DIR / "index.html")
+
+
+@app.get("/api/info")
+def web_info():
+    return {"photos": vision.available()}
+
+
+@app.post("/api/chat")
+async def web_message(user: str = Form(...), text: str = Form(""), images: list[UploadFile] = File(default=[])):
+    """One message from the web chat; replies come back at once instead of through WhatsApp."""
+    photos = [(await f.read(), f.content_type or "image/jpeg") for f in images]
+    try:
+        replies = bot.handle(bot.Incoming(phone=f"web:{user}", text=text, images=photos))
+    except Exception as e:
+        print(f"[bot] error: {e!r}", flush=True)
+        replies = [bot.Reply("😕 Sorry, something went wrong. Please try again.")]
+    return {"replies": [{"text": r.text, "image": f"/media/{Path(r.image).name}" if r.image else None}
+                        for r in replies]}
+
+
+@app.get("/health")
 def health():
     return {"ok": True, "service": "PoshanScan", "twilio_configured": bool(SID and TOKEN),
             "public_url": PUBLIC_URL or None}

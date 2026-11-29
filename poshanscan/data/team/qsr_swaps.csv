@@ -1,0 +1,120 @@
+item_id,chain,menu_group,swap_id,swap_name,swap_grade,load_cut_pct,message
+P0418,McDonald's,breakfast,,,,,Already one of the lighter picks in this group.
+P0415,McDonald's,breakfast,,,,,Already one of the lighter picks in this group.
+P0420,McDonald's,breakfast,,,,,Already one of the lighter picks in this group.
+P0417,McDonald's,breakfast,,,,,Already one of the lighter picks in this group.
+P0314,McDonald's,burger,P0419,McDonald's India Veg Surprise Burger 132 g,C,73,"Try McDonald's India Veg Surprise Burger 132 g instead: about 73% lighter on saturated fat, salt and sugar."
+P0424,McDonald's,burger,P0419,McDonald's India Veg Surprise Burger 132 g,C,73,"Try McDonald's India Veg Surprise Burger 132 g instead: about 73% lighter on saturated fat, salt and sugar."
+P0315,McDonald's,burger,P0425,McDonald's India McEgg Burger 115 g,D,73,"Try McDonald's India McEgg Burger 115 g instead: about 73% lighter on saturated fat, salt and sugar."
+P0316,McDonald's,burger,P0419,McDonald's India Veg Surprise Burger 132 g,C,68,"Try McDonald's India Veg Surprise Burger 132 g instead: about 68% lighter on saturated fat, salt and sugar."
+P0317,McDonald's,burger,P0419,McDonald's India Veg Surprise Burger 132 g,C,67,"Try McDonald's India Veg Surprise Burger 132 g instead: about 67% lighter on saturated fat, salt and sugar."
+P0430,McDonald's,burger,P0425,McDonald's India McEgg Burger 115 g,D,63,"Try McDonald's India McEgg Burger 115 g instead: about 63% lighter on saturated fat, salt and sugar."
+P0423,McDonald's,burger,P0419,McDonald's India Veg Surprise Burger 132 g,C,53,"Try McDonald's India Veg Surprise Burger 132 g instead: about 53% lighter on saturated fat, salt and sugar."
+P0431,McDonald's,burger,P0425,McDonald's India McEgg Burger 115 g,D,57,"Try McDonald's India McEgg Burger 115 g instead: about 57% lighter on saturated fat, salt and sugar."
+P0318,McDonald's,burger,P0425,McDonald's India McEgg Burger 115 g,D,56,"Try McDonald's India McEgg Burger 115 g instead: about 56% lighter on saturated fat, salt and sugar."
+P0422,McDonald's,burger,P0425,McDonald's India McEgg Burger 115 g,D,51,"Try McDonald's India McEgg Burger 115 g instead: about 51% lighter on saturated fat, salt and sugar."
+P0428,McDonald's,burger,P0425,McDonald's India McEgg Burger 115 g,D,49,"Try McDonald's India McEgg Burger 115 g instead: about 49% lighter on saturated fat, salt and sugar."
+P0313,McDonald's,burger,P0425,McDonald's India McEgg Burger 115 g,D,46,"Try McDonald's India McEgg Burger 115 g instead: about 46% lighter on saturated fat, salt and sugar."
+P0312,McDonald's,burger,P0425,McDonald's India McEgg Burger 115 g,D,44,"Try McDonald's India McEgg Burger 115 g instead: about 44% lighter on saturated fat, salt and sugar."
+P0434,McDonald's,burger,P0419,McDonald's India Veg Surprise Burger 132 g,C,32,"Try McDonald's India Veg Surprise Burger 132 g instead: about 32% lighter on saturated fat, salt and sugar."
+P0429,McDonald's,burger,P0425,McDonald's India McEgg Burger 115 g,D,35,"Try McDonald's India McEgg Burger 115 g instead: about 35% lighter on saturated fat, salt and sugar."
+P0311,McDonald's,burger,P0419,McDonald's India Veg Surprise Burger 132 g,C,23,"Try McDonald's India Veg Surprise Burger 132 g instead: about 23% lighter on saturated fat, salt and sugar."
+P0421,McDonald's,burger,,,,,Already one of the lighter picks in this group.
+P0427,McDonald's,burger,P0425,McDonald's India McEgg Burger 115 g,D,23,"Try McDonald's India McEgg Burger 115 g instead: about 23% lighter on saturated fat, salt and sugar."
+P0433,McDonald's,burger,P0425,McDonald's India McEgg Burger 115 g,D,21,"Try McDonald's India McEgg Burger 115 g instead: about 21% lighter on saturated fat, salt and sugar."
+P0432,McDonald's,burger,,,,,Already one of the lighter picks in this group.
+P0419,McDonald's,burger,,,,,Already one of the lighter picks in this group.
+P0425,McDonald's,burger,,,,,Already one of the lighter picks in this group.
+P0438,McDonald's,side,P0416,McDonald's India Hash Brown 64 g,D,83,"Try McDonald's India Hash Brown 64 g instead: about 83% lighter on saturated fat, salt and sugar."
+P0323,McDonald's,side,P0416,McDonald's India Hash Brown 64 g,D,64,"Try McDonald's India Hash Brown 64 g instead: about 64% lighter on saturated fat, salt and sugar."
+P0436,McDonald's,side,P0416,McDonald's India Hash Brown 64 g,D,61,"Try McDonald's India Hash Brown 64 g instead: about 61% lighter on saturated fat, salt and sugar."
+P0321,McDonald's,side,P0416,McDonald's India Hash Brown 64 g,D,52,"Try McDonald's India Hash Brown 64 g instead: about 52% lighter on saturated fat, salt and sugar."
+P0322,McDonald's,side,P0416,McDonald's India Hash Brown 64 g,D,46,"Try McDonald's India Hash Brown 64 g instead: about 46% lighter on saturated fat, salt and sugar."
+P0435,McDonald's,side,P0416,McDonald's India Hash Brown 64 g,D,46,"Try McDonald's India Hash Brown 64 g instead: about 46% lighter on saturated fat, salt and sugar."
+P0324,McDonald's,side,P0416,McDonald's India Hash Brown 64 g,D,38,"Try McDonald's India Hash Brown 64 g instead: about 38% lighter on saturated fat, salt and sugar."
+P0426,McDonald's,side,P0416,McDonald's India Hash Brown 64 g,D,37,"Try McDonald's India Hash Brown 64 g instead: about 37% lighter on saturated fat, salt and sugar."
+P0320,McDonald's,side,P0416,McDonald's India Hash Brown 64 g,D,32,"Try McDonald's India Hash Brown 64 g instead: about 32% lighter on saturated fat, salt and sugar."
+P0437,McDonald's,side,,,,,Already one of the lighter picks in this group.
+P0319,McDonald's,side,,,,,Already one of the lighter picks in this group.
+P0416,McDonald's,side,,,,,Already one of the lighter picks in this group.
+P0458,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,77,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 77% lighter on saturated fat, salt and sugar."
+P0446,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,73,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 73% lighter on saturated fat, salt and sugar."
+P0453,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,70,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 70% lighter on saturated fat, salt and sugar."
+P0448,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,70,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 70% lighter on saturated fat, salt and sugar."
+P0450,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,69,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 69% lighter on saturated fat, salt and sugar."
+P0441,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,68,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 68% lighter on saturated fat, salt and sugar."
+P0465,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,67,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 67% lighter on saturated fat, salt and sugar."
+P0326,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,65,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 65% lighter on saturated fat, salt and sugar."
+P0445,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,64,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 64% lighter on saturated fat, salt and sugar."
+P0456,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,63,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 63% lighter on saturated fat, salt and sugar."
+P0440,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,61,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 61% lighter on saturated fat, salt and sugar."
+P0463,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,61,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 61% lighter on saturated fat, salt and sugar."
+P0457,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,60,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 60% lighter on saturated fat, salt and sugar."
+P0442,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,55,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 55% lighter on saturated fat, salt and sugar."
+P0464,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,55,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 55% lighter on saturated fat, salt and sugar."
+P0452,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,50,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 50% lighter on saturated fat, salt and sugar."
+P0443,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,49,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 49% lighter on saturated fat, salt and sugar."
+P0447,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,46,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 46% lighter on saturated fat, salt and sugar."
+P0449,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,43,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 43% lighter on saturated fat, salt and sugar."
+P0454,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,43,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 43% lighter on saturated fat, salt and sugar."
+P0451,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,42,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 42% lighter on saturated fat, salt and sugar."
+P0455,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,40,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 40% lighter on saturated fat, salt and sugar."
+P0462,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,38,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 38% lighter on saturated fat, salt and sugar."
+P0325,McDonald's,dessert,P0327,McDonald's India Soft Serve Cone 81.29 g,C,37,"Try McDonald's India Soft Serve Cone 81.29 g instead: about 37% lighter on saturated fat, salt and sugar."
+P0444,McDonald's,dessert,,,,,Already one of the lighter picks in this group.
+P0327,McDonald's,dessert,,,,,Already one of the lighter picks in this group.
+P0461,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0468,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0330,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0460,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0467,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0329,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0474,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0459,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0333,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0471,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0466,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0472,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0469,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0328,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0470,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,100,"Try McDonald's India Packaged Water 500 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0332,McDonald's,hot drink,P0439,McDonald's India Hot Coffee 200 ml,A,100,"Try McDonald's India Hot Coffee 200 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0473,McDonald's,hot drink,P0439,McDonald's India Hot Coffee 200 ml,A,100,"Try McDonald's India Hot Coffee 200 ml instead: about 100% lighter on saturated fat, salt and sugar."
+P0331,McDonald's,cold drink,P0475,McDonald's India Packaged Water 500 ml,A,60,"Try McDonald's India Packaged Water 500 ml instead: about 60% lighter on saturated fat, salt and sugar."
+P0475,McDonald's,cold drink,,,,,Already one of the lighter picks in this group.
+P0439,McDonald's,hot drink,,,,,Already one of the lighter picks in this group.
+P0339,KFC,meal,,,,,Already one of the lighter picks in this group.
+P0338,KFC,meal,P0340,KFC India Chicken Longer 120 g,D,26,"Try KFC India Chicken Longer 120 g instead: about 26% lighter on saturated fat, salt and sugar."
+P0349,KFC,meal,,,,,Not enough nutrition data to suggest a swap yet.
+P0348,KFC,meal,,,,,Not enough nutrition data to suggest a swap yet.
+P0340,KFC,meal,,,,,Already one of the lighter picks in this group.
+P0341,KFC,meal,,,,,Not enough nutrition data to suggest a swap yet.
+P0342,KFC,chicken,P0336,KFC India Hot Wings 1 pc 35 g,E,71,"Try KFC India Hot Wings 1 pc 35 g instead: about 71% lighter on saturated fat, salt and sugar."
+P0344,KFC,chicken,,,,,Not enough nutrition data to suggest a swap yet.
+P0334,KFC,chicken,P0336,KFC India Hot Wings 1 pc 35 g,E,60,"Try KFC India Hot Wings 1 pc 35 g instead: about 60% lighter on saturated fat, salt and sugar."
+P0343,KFC,chicken,,,,,Not enough nutrition data to suggest a swap yet.
+P0337,KFC,chicken,,,,,Already one of the lighter picks in this group.
+P0336,KFC,chicken,,,,,Already one of the lighter picks in this group.
+P0335,KFC,chicken,,,,,Not enough nutrition data to suggest a swap yet.
+P0346,KFC,side,,,,,Already one of the lighter picks in this group.
+P0347,KFC,side,,,,,Not enough nutrition data to suggest a swap yet.
+P0345,KFC,side,,,,,Not enough nutrition data to suggest a swap yet.
+P0352,KFC,cold drink,P0350,KFC India Pepsi Regular 330 ml,E,41,"Try KFC India Pepsi Regular 330 ml instead: about 41% lighter on saturated fat, salt and sugar."
+P0351,KFC,cold drink,P0350,KFC India Pepsi Regular 330 ml,E,26,"Try KFC India Pepsi Regular 330 ml instead: about 26% lighter on saturated fat, salt and sugar."
+P0353,KFC,cold drink,,,,,Not enough nutrition data to suggest a swap yet.
+P0350,KFC,cold drink,,,,,Already one of the lighter picks in this group.
+P0361,Burger King,burger,,,,,Not enough nutrition data to suggest a swap yet.
+P0362,Burger King,burger,,,,,Not enough nutrition data to suggest a swap yet.
+P0366,Burger King,burger,,,,,Not enough nutrition data to suggest a swap yet.
+P0367,Burger King,burger,,,,,Not enough nutrition data to suggest a swap yet.
+P0363,Burger King,side,,,,,Not enough nutrition data to suggest a swap yet.
+P0364,Burger King,side,,,,,Not enough nutrition data to suggest a swap yet.
+P0365,Burger King,side,,,,,Not enough nutrition data to suggest a swap yet.
+P0368,Burger King,hot drink,,,,,Not enough nutrition data to suggest a swap yet.
+P0354,Domino's,pizza slice,,,,,Not enough nutrition data to suggest a swap yet.
+P0355,Domino's,pizza slice,,,,,Not enough nutrition data to suggest a swap yet.
+P0356,Domino's,pizza slice,,,,,Not enough nutrition data to suggest a swap yet.
+P0357,Domino's,pizza slice,,,,,Not enough nutrition data to suggest a swap yet.
+P0358,Domino's,pizza slice,,,,,Not enough nutrition data to suggest a swap yet.
+P0359,Domino's,pizza slice,,,,,Not enough nutrition data to suggest a swap yet.
+P0360,Domino's,pizza slice,,,,,Not enough nutrition data to suggest a swap yet.
